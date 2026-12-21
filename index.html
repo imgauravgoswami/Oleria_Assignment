@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kestrel key requests</title>
+<meta name="claude:search" content="A working prototype of an API key request and approval app for a fictional company, with separate logins for requesters, managers, tool admins, security and IT. People request keys, approvers decide, security watches every key, and IT hands over keys when someone leaves. Clean black-and-white layout with large type.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f6f3,#151514);--surface:light-dark(#ffffff,#1f1f1d);--ink:light-dark(#141414,#f2f2ee);--muted:light-dark(#5d5d58,#a9a9a3);
+--plane:light-dark(#efefea,#292926);--line:light-dark(#e3e3dd,#33332f);--line2:light-dark(#cfcfc8,#45453f);
+--head:#141414;--head-ink:#f5f5f0;--head-muted:#a3a39c;--accent:#ffe600;
+--ok-bg:light-dark(#e6f3e9,#1c2f22);--ok:light-dark(#1b5a30,#9dd9ad);
+--wait-bg:light-dark(#fdf1db,#36290f);--wait:light-dark(#7a4300,#f2c77b);
+--risk-bg:light-dark(#fce6e4,#3a1c1a);--risk:light-dark(#9a1f17,#f2a39c);
+--shadow:0 1px 2px rgb(0 0 0/.04),0 4px 16px rgb(0 0 0/.04);--r:14px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+
+/* header */
+header{background:var(--head);color:var(--head-ink);position:sticky;top:0;z-index:5}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;min-height:68px;padding-block:10px}
+.brand{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:19px;letter-spacing:-.01em}
+.brand::before{content:"";width:28px;height:28px;border-radius:8px;background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23141414' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='15' r='4'/%3E%3Cpath d='M11 12l8-8M16 7l2 2M14 9l2 2'/%3E%3C/svg%3E") center/18px no-repeat}
+.me{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:14.5px;color:var(--head-muted)}
+.me b{color:var(--head-ink);font-weight:600}
+.me .av{width:34px;height:34px;font-size:13px}
+.me .btn.light{background:transparent;color:var(--head-ink);border-color:#3d3d39}
+.me .btn.light:hover{background:#262624;border-color:#55554f}
+nav{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+nav button{position:relative;min-height:48px;padding:0 14px;background:none;border:0;color:var(--head-muted);font:inherit;font-size:15.5px;font-weight:600;cursor:pointer;border-radius:8px 8px 0 0;transition:color .15s}
+nav button:hover{color:var(--head-ink)}
+nav button[aria-current=page]{color:var(--head-ink)}
+nav button[aria-current=page]::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--accent)}
+
+/* type */
+main.wrap{padding-block:40px 72px}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;letter-spacing:-.025em;margin:0 0 12px}
+h2{font-size:28px;line-height:1.15;letter-spacing:-.02em;margin:0 0 6px}
+h3{font-size:18px;line-height:1.3;letter-spacing:-.01em;margin:0 0 8px}
+p{margin:0 0 12px}
+.sub{color:var(--muted);max-width:64ch;margin:0 0 28px;font-size:17px}
+.hint{color:var(--muted);font-size:14.5px;margin:8px 0 0}
+.step{display:inline-block;color:var(--muted);font-size:13.5px;font-weight:600;margin:0 0 8px;padding:4px 10px;border-radius:999px;background:var(--plane)}
+details summary{color:var(--muted);font-size:14.5px;font-weight:600}
+details summary:hover{color:var(--ink)}
+
+/* surfaces */
+.box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:22px;margin:0 0 20px;box-shadow:var(--shadow)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:24px;margin:0 0 16px;box-shadow:var(--shadow)}
+.card .box{box-shadow:none;background:var(--plane);border-color:transparent}
+.warn{background:var(--wait-bg);border:1px solid light-dark(#f3d9a8,#5a4318);border-radius:var(--r);padding:20px 22px;margin:0 0 20px}
+.warn h3{color:var(--wait)}
+.next{background:var(--surface);border:2px solid var(--ink);border-radius:var(--r);padding:20px 22px;margin:0 0 32px;box-shadow:var(--shadow)}
+.next p{margin:0 0 6px}
+.why{border-top:1px solid var(--line);margin-top:40px;padding-top:24px;color:var(--muted);max-width:72ch}
+.why h3{color:var(--ink)}
+
+/* login */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.who{display:flex;gap:12px;align-items:flex-start;width:100%;min-height:48px;padding:16px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer;box-shadow:var(--shadow);transition:border-color .15s,transform .15s,box-shadow .15s}
+.who:hover{border-color:var(--ink);transform:translateY(-1px);box-shadow:0 6px 20px rgb(0 0 0/.08)}
+.who div{display:flex;flex-direction:column;gap:2px}
+.who b{font-weight:700}
+.who span:not(.av){color:var(--muted);font-size:14px;line-height:1.45}
+.who:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+.av{flex:none;display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;font-weight:700;font-size:14px;letter-spacing:.02em;background:var(--plane);color:var(--ink)}
+.av.requester{background:#fff4a3;color:#3d3500}.av.manager{background:#dbe9ff;color:#173a73}.av.admin{background:#e2f1e5;color:#1b5a30}.av.security{background:#fde1de;color:#8a1d15}.av.it{background:#ece4fb;color:#43207a}
+.role-h{display:flex;align-items:center;gap:10px;margin:36px 0 12px;font-size:13.5px;font-weight:700;color:var(--muted);text-transform:none}
+
+/* forms */
+.q{margin:0 0 30px}
+.q>label,.q>.lab{display:block;font-weight:700;font-size:18px;margin:0 0 4px;letter-spacing:-.01em}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.opt{position:relative;min-height:48px;padding:11px 16px;border:1.5px solid var(--line2);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:15.5px;font-weight:600;cursor:pointer;text-align:left;transition:border-color .15s,background .15s}
+.opt:hover{border-color:var(--ink)}
+.opt small{display:block;font-weight:400;color:var(--muted);font-size:14px;margin-top:2px}
+.opt[aria-pressed=true]{border-color:var(--ink);background:light-dark(#fffbd6,#2e2b12);box-shadow:inset 0 0 0 1px var(--ink)}
+.col .opt[aria-pressed=true]{padding-right:44px}
+.col .opt[aria-pressed=true]::after{content:"";position:absolute;right:16px;top:16px;width:18px;height:18px;border-radius:50%;background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center/11px no-repeat}
+.opt:disabled{opacity:.45;cursor:not-allowed}
+.col{flex-direction:column}.col .opt{width:100%}
+textarea,input[type=text],input[type=search],select{width:100%;font:inherit;font-size:16px;padding:13px 14px;border:1.5px solid var(--line2);border-radius:12px;background:var(--surface);color:var(--ink);margin-top:10px;transition:border-color .15s}
+textarea:hover,input:hover{border-color:var(--muted)}
+textarea:focus,input:focus{border-color:var(--ink);outline:none;box-shadow:0 0 0 4px light-dark(rgb(20 20 20/.08),rgb(255 255 255/.1))}
+input[readonly]{background:var(--plane);color:var(--muted)}
+:focus-visible{outline:3px solid #2563eb;outline-offset:3px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border:1.5px solid var(--ink);border-radius:12px;background:var(--ink);color:var(--bg);font:inherit;font-size:15.5px;font-weight:700;cursor:pointer;text-decoration:none;transition:transform .1s,background .15s,border-color .15s}
+.btn:hover{background:light-dark(#2c2c2a,#dcdcd6)}
+.btn:active{transform:translateY(1px)}
+.btn.light{background:var(--surface);color:var(--ink);border-color:var(--line2)}
+.btn.light:hover{border-color:var(--ink);background:var(--surface)}
+.btn.red{background:var(--risk);border-color:var(--risk);color:#fff}
+.btn.small{min-height:40px;padding:0 14px;font-size:14.5px;border-radius:10px}
+.btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* tags */
+.tag{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 8px;border-radius:999px;font-weight:600;font-size:13px;white-space:nowrap;line-height:1.5}
+.tag::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.ok{background:var(--ok-bg);color:var(--ok)}.wait{background:var(--wait-bg);color:var(--wait)}.risk{background:var(--risk-bg);color:var(--risk)}.plain{background:var(--plane);color:var(--muted)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px 28px;margin:18px 0}
+.facts dt{color:var(--muted);font-size:13px;font-weight:600;margin-bottom:2px}.facts dd{margin:0;font-weight:600;line-height:1.45}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:0 0 28px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;font:inherit;color:var(--ink);text-align:left;cursor:pointer;box-shadow:var(--shadow);transition:border-color .15s,transform .15s}
+.stat:hover{border-color:var(--ink);transform:translateY(-1px)}
+.stat b{display:block;font-size:38px;line-height:1;letter-spacing:-.03em;margin-bottom:8px}
+.stat span{color:var(--muted);font-size:14.5px;line-height:1.4}
+
+/* table */
+.scroll{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;padding:13px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+tbody tr{transition:background .12s}
+tbody tr:hover{background:light-dark(#fafaf7,#252523)}
+th{font-size:12.5px;color:var(--muted);font-weight:700;background:var(--plane);white-space:nowrap}
+td .tag{margin:0 4px 4px 0}
+.link{background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px;cursor:pointer;min-height:24px;white-space:nowrap}
+.link:hover{text-decoration-color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.chips .opt{border-radius:999px}
+
+/* lists */
+.list{list-style:none;margin:0;padding:0}
+.list li{padding:14px 0;border-bottom:1px solid var(--line)}
+.list li:last-child{border-bottom:0}
+.list li span{color:var(--muted);font-size:13.5px}
+main > .list{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:4px 22px;box-shadow:var(--shadow)}
+.badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--accent);color:#141414;font-size:12px;font-weight:700;margin-left:8px}
+code{background:var(--plane);padding:2px 7px;border-radius:6px;font-size:14px}
+ol{line-height:1.8}
+
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:13.5px;padding:24px 0 44px}
+@media(max-width:600px){.hide-sm{display:none}.wrap{padding:0 16px}h2{font-size:24px}.card{padding:18px}.me .who-txt{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap" id="hdr"></div></header>
+<main class="wrap" id="app" aria-live="polite"></main>
+<footer><div class="wrap">Sample data from my mock tables (38 existing keys, 4 new requests). All people and keys are made up. Today in the story is 15 December 2026. Changes are saved in this browser only.</div></footer>
+
+<script>
+{
+/* ================= DATA ================= */
+const TODAY_ISO = '2026-12-15';
+const PEOPLE = [
+  { id: 'gaurav', name: 'Gaurav Goswami', role: 'requester', team: 'Product Analytics', manager: 'gargi', line: 'Analyst. Needs a read-only CRM key for a dashboard (R-01).' },
+  { id: 'kushal', name: 'Kushal Bhat', role: 'requester', team: 'Frontend', manager: 'sameer', line: 'Engineer. Asked for GitHub org admin (R-02).' },
+  { id: 'snighdha', name: 'Snighdha Das', role: 'requester', team: 'Customer Success Ops', manager: 'devansh', line: 'Wants Zendesk data, which K-007 already has (R-03).' },
+  { id: 'aditya', name: 'Aditya Kulkarni', role: 'requester', team: 'Payments', manager: 'vipin', onCall: true, line: 'On call tonight. Can use break-glass (R-04).' },
+  { id: 'gargi', name: 'Gargi Bose', role: 'manager', team: 'Product Analytics', line: "Gaurav's manager. Gets FYIs, not approval tasks." },
+  { id: 'sameer', name: 'Sameer Ali', role: 'manager', team: 'Frontend', line: "Kushal's manager." },
+  { id: 'devansh', name: 'Devansh Gupta', role: 'manager', team: 'Customer Success Ops', line: "Snighdha's manager." },
+  { id: 'vipin', name: 'Vipin Nair', role: 'manager', team: 'Payments', line: "Aditya's manager." },
+  { id: 'keshav', name: 'Keshav Pillai', role: 'admin', tool: 'gh', team: 'DevEx', line: 'GitHub admin. Decides GitHub requests.' },
+  { id: 'neha', name: 'Neha Kapoor', role: 'admin', tool: 'sf', team: 'RevOps', line: 'Salesforce (CRM) admin.' },
+  { id: 'prakash', name: 'Prakash Hegde', role: 'admin', tool: 'st', team: 'Payments', line: 'Stripe admin. Reviews break-glass keys.' },
+  { id: 'shahid', name: 'Shahid Khan', role: 'admin', tool: 'zd', team: 'Support', line: 'Zendesk admin.' },
+  { id: 'teja', name: 'Teja Murthy', role: 'admin', tool: 'sl', team: 'IT', line: 'Slack admin.' },
+  { id: 'rishabh', name: 'Rishabh Jain', role: 'admin', tool: 'sn', team: 'Data', line: 'Snowflake admin.' },
+  { id: 'chandrakant', name: 'Chandrakant Patil', role: 'security', team: 'Security', line: 'Security team. Sees every key, signs off high risk.' },
+  { id: 'anil', name: 'Anil Desai', role: 'it', team: 'IT', line: 'IT. Runs offboarding, which hands keys over.' }
+];
+const ROLE_NAMES = { requester: 'Requesters (engineers and analysts)', manager: 'Managers', admin: 'Tool admins', security: 'Security team', it: 'IT' };
+const ROLE_SHORT = { requester: 'Requester', manager: 'Manager', admin: 'Tool admin', security: 'Security', it: 'IT' };
+
+const TOOLS = {
+  gh: { name: 'GitHub', admin: 'keshav', jobs: [
+    { label: 'Read code in one repo', scope: 'Read-only, one named repo', tier: 'low', level: 'Read' },
+    { label: 'Create repos and set branch protection', scope: 'Create repos named web-*, manage their branch rules', tier: 'med', level: 'Write' },
+    { label: 'Org admin', scope: 'Everything: all repos, members, settings', tier: 'high', level: 'Admin' }] },
+  sf: { name: 'Salesforce (CRM)', admin: 'neha', jobs: [
+    { label: 'Read data for a dashboard', scope: 'Read-only: Opportunities and Accounts', tier: 'low', level: 'Read' },
+    { label: 'Create or update records', scope: 'Read and write chosen objects', tier: 'med', level: 'Write' },
+    { label: 'Full admin', scope: 'Everything, including users and settings', tier: 'high', level: 'Admin' }] },
+  st: { name: 'Stripe', admin: 'prakash', jobs: [
+    { label: 'Read payments and payouts', scope: 'Read-only payments data', tier: 'med', level: 'Read' },
+    { label: 'Manage webhooks', scope: 'Webhook endpoints and events', tier: 'high', level: 'Write' },
+    { label: 'Full secret key', scope: 'Everything, including refunds and charges', tier: 'high', level: 'Admin' }] },
+  zd: { name: 'Zendesk', admin: 'shahid', jobs: [
+    { label: 'Read tickets and CSAT scores', scope: 'Read-only tickets and CSAT', tier: 'low', level: 'Read', dup: 'K-007' },
+    { label: 'Create or update tickets', scope: 'Read and write tickets', tier: 'med', level: 'Write' },
+    { label: 'Full admin', scope: 'Everything, including agents and settings', tier: 'high', level: 'Admin' }] },
+  sl: { name: 'Slack', admin: 'teja', jobs: [
+    { label: 'Post messages to one channel', scope: 'Post to one named channel', tier: 'low', level: 'Write', dup: 'K-001' },
+    { label: 'Read messages in public channels', scope: 'Read public channels', tier: 'med', level: 'Read' },
+    { label: 'Workspace admin', scope: 'Everything, including private channels', tier: 'high', level: 'Admin' }] },
+  sn: { name: 'Snowflake', admin: 'rishabh', jobs: [
+    { label: 'Read one schema', scope: 'Read-only, one named schema', tier: 'low', level: 'Read' },
+    { label: 'Write to one schema', scope: 'Read and write one named schema', tier: 'med', level: 'Write' },
+    { label: 'All schemas', scope: 'Read and write every schema', tier: 'high', level: 'Admin' }] }
+};
+const TIERS = {
+  low: { cls: 'ok', name: 'Low risk', eta: 'Under 1 minute' },
+  med: { cls: 'wait', name: 'Medium risk', eta: 'Within 4 work hours' },
+  high: { cls: 'risk', name: 'High risk', eta: 'Within 1 work day' }
+};
+const INCIDENTS = [
+  { id: 'INC-2291', pri: 'P1', title: 'Payment webhooks failing; customers not getting order confirmations', tool: 'st' },
+  { id: 'INC-2287', pri: 'P3', title: 'Sales dashboard loads slowly', tool: 'sf' }
+];
+
+// Table A: id, tool, used by, what it can do, level, creator, team, creator still here, purpose, created, last used, critical, notes
+const TABLE_A = [
+['K-001','Slack','deploy-notifier (CI)','Post messages to any channel','Write','Abhinav Rao','Platform','Yes','Post deploy alerts to #deploys','2023-03-10','2026-12-14','No','Same job as K-019'],
+['K-002','Salesforce (CRM)','sales-pipeline dashboard','Read all objects','Read','Dhawal Shah','RevOps','Yes','Weekly sales pipeline dashboard','2024-01-22','2026-12-15','No','Reads all objects; dashboard needs only Opportunities'],
+['K-003','Stripe','billing-service (production)','Create charges and refunds, read customers','Write','Prathyusha Reddy','Payments','No','Production billing','2021-08-04','2026-12-15','Yes','Turning it off stops all customer payments'],
+['K-004','GitHub','repo-inventory script','Full org admin','Admin','Harsha Vardhan','DevEx','No','Unknown','2022-05-17','2026-12-13','No','Script only lists repo names; far more access than needed'],
+['K-005','AWS','terraform-ci','Admin on production account','Admin','Chaitanya Kumar','Platform','Yes','Infrastructure deploys from CI','2022-11-02','2026-12-15','Yes','All infra changes go through it'],
+['K-006','Jira','support-escalation-bot','Create and edit issues in SUP','Write','Devansh Gupta','Support Eng','Yes','Open Jira tickets from Zendesk escalations','2024-06-11','2026-12-12','No',''],
+['K-007','Zendesk','zendesk-export to Snowflake','Read tickets, users and CSAT','Read','Eshwar Naidu','Data','Yes','Nightly ticket export to the data warehouse','2023-09-19','2026-12-15','No','Already does what R-03 asks for'],
+['K-008','Datadog','Unknown','Read metrics, manage monitors','Write','Unknown','Unknown','Unknown','Unknown','2021-02-01','2025-03-04','No','No owner, no purpose'],
+['K-009','Google Workspace','hr-onboarding-sync','Create and suspend user accounts','Admin','Varun Menon','IT','Yes','Onboarding and offboarding automation','2023-01-15','2026-12-10','Yes','New joiners get no accounts without it'],
+['K-010','Slack','hackathon-bot-2023','Post to and read all public channels','Write','Vidhya Iyer','Growth','No','Hackathon demo','2023-07-20','2023-08-02','No','Used for 2 weeks in 2023, still live'],
+['K-011','PagerDuty','alertmanager','Trigger incidents','Write','Chaitanya Kumar','Platform','Yes','Page on-call engineers','2022-04-10','2026-12-15','Yes','On-call paging'],
+['K-012','Snowflake','finance-reporting','Read FINANCE schema','Read','Asritha Varma','Finance','Yes','Monthly close reports','2024-02-28','2026-12-01','No','Well scoped'],
+['K-013','Salesforce (CRM)','lead-enrichment script','Read and write all objects','Write','Charan Sai','Marketing','No','Enrich leads with company data','2023-05-05','2026-12-14','No','Still runs nightly; nobody owns it'],
+['K-014','GitHub','personal access token','Read and write all repos','Write','Anjali Sharma','Backend','Yes','Unknown','2024-10-03','2025-01-20','No','Personal token, unused for almost 2 years'],
+['K-015','AWS','s3-backup-uploader','Write to one S3 bucket','Write','Anu Thomas','Platform','Yes','Database backups to S3','2023-08-08','2026-12-15','Yes','Good example: narrow access, clear owner'],
+['K-016','Stripe','finance-recon','Read balance and payouts','Read','Asritha Varma','Finance','Yes','Daily payment reconciliation','2024-04-14','2026-12-15','No',''],
+['K-017','Zendesk','old CSAT survey','Read and write tickets','Write','Vidhya Iyer','Growth','No','Unknown','2022-03-03','2024-11-30','No',''],
+['K-018','Jira','release-notes generator','Read all projects','Read','Abhinav Rao','Platform','Yes','Generate release notes','2024-09-09','2026-12-09','No',''],
+['K-019','Slack','gh-actions deploy step','Post messages to any channel','Write','Bhumika Joshi','Frontend','Yes','Unknown','2024-11-21','2026-12-14','No','Same job as K-001: #deploys gets two alerts'],
+['K-020','Datadog','ci-metrics-push','Submit metrics','Write','Anu Thomas','Platform','Yes','CI build metrics','2023-12-01','2026-12-15','No',''],
+['K-021','Google Workspace','calendar-scraper',"Read every employee's calendar",'Admin','Unknown','Unknown','Unknown','Unknown','2021-06-22','2026-11-28','No','Very broad, still in use'],
+['K-022','Salesforce (CRM)','Unknown','Read and write all objects','Write','Charan Sai','Marketing','No','Unknown','2022-09-12','2024-07-01','No',''],
+['K-023','GitHub','dependency-update bot','Read repos, open pull requests','Write','Chandrakant Patil','Security','Yes','Automated dependency update PRs','2024-03-30','2026-12-15','No',''],
+['K-024','Snowflake','ml-feature-pipeline','Read and write ANALYTICS schema','Write','Eshwar Naidu','Data','Yes','Features for churn and pricing models','2024-07-07','2026-12-15','Yes','Pricing model refreshes daily'],
+['K-025','AWS','legacy cron server','Admin on staging account','Admin','Prathyusha Reddy','Payments','No','Unknown','2020-10-10','2025-04-18','No',''],
+['K-026','Slack','standup-bot','Post to #eng-standup','Write','Rahul Bansal','Mobile','Yes','Async daily standups','2025-02-14','2026-12-15','No',''],
+['K-027','Zendesk','Unknown','Full admin','Admin','Unknown','Unknown','Unknown','Unknown','2021-11-11','2026-06-01','No','Nobody knows what it is'],
+['K-028','Jira','sprint dashboard','Read all projects','Read','Deepti Agarwal','PMO','Yes','Sprint burndown dashboard','2025-05-20','2026-12-14','No',''],
+['K-029','Stripe','one-off test script','Full secret key (live mode)','Admin','Aditya Kulkarni','Payments','Yes','Testing refunds','2025-09-01','2025-09-03','No','Used for 2 days, never turned off'],
+['K-030','Salesforce (CRM)','HubSpot sync','Read and write contacts','Write','Charan Sai','Marketing','No','Marketing sync (HubSpot retired in 2025)','2021-04-04','2025-02-27','No','The tool it served no longer exists'],
+['K-031','GitHub','production deploy pipeline','Read repos, write deployments','Write','Chaitanya Kumar','Platform','Yes','Production deploys','2023-02-02','2026-12-15','Yes','No deploys without it'],
+['K-032','Datadog','Unknown','Full admin','Admin','Harsha Vardhan','DevEx','No','Unknown','2022-01-19','2026-12-11','No','Used this week; unsafe to turn off blind'],
+['K-033','PagerDuty','old Nagios server','Trigger incidents','Write','Unknown','Unknown','Unknown','Unknown','2020-05-05','2024-02-14','No','Nagios was shut down in 2024'],
+['K-034','Snowflake','personal analysis','Read all schemas','Read','Vinit Saxena','Analytics','Yes','Ad-hoc analysis','2025-11-15','2026-08-02','No','Personal key with access to every schema'],
+['K-035','Google Workspace','drive-backup','Read all Drive files','Admin','Varun Menon','IT','Yes','Drive backup to vendor','2022-08-08','2026-12-15','Yes','Company backups'],
+['K-036','Slack','Unknown','Read all messages, including private','Admin','Unknown','Unknown','Unknown','Unknown','2022-02-02','2025-10-10','No','Can read private channels'],
+['K-037','OpenWeather API','office-weather widget','Read weather data (paid plan)','Read','Ekansh Tiwari','Product Design','Yes','Hyderabad weather on the lobby screen','2024-06-03','2025-11-20','No','Lobby TV replaced; key still billed'],
+['K-038','Snowflake','analytics-export job','Read and write all schemas','Write','Vinit Saxena','Analytics','Yes','Export product metrics to Google Sheets','2026-10-14','2026-12-15','Yes','Reissued after the October .env leak, with the same broad access']
+];
+
+function seed() {
+  const keys = TABLE_A.map(([id, tool, usedBy, can, level, creator, team, here, purpose, created, last, critical, notes]) => ({
+    id, tool, usedBy, can, level, creator, owner: here === 'Yes' ? creator : null, team: team === 'Unknown' ? null : team,
+    creatorLeft: here === 'No', purpose: purpose === 'Unknown' ? null : purpose, created, last, critical: critical === 'Yes',
+    notes, ends: null, endsTime: null, status: 'active', breakglass: false, req: null, handedFrom: null }));
+  keys.push({ id: 'K-039', tool: 'Stripe', usedBy: 'Break-glass for INC-2291', can: 'Webhook endpoints and events', level: 'Write',
+    creator: 'Aditya Kulkarni', owner: 'Aditya Kulkarni', team: 'Payments', creatorLeft: false, purpose: 'P1 INC-2291: payment webhooks failing',
+    created: TODAY_ISO, last: TODAY_ISO, critical: false, notes: '', ends: TODAY_ISO, endsTime: '14:12', status: 'active', breakglass: true, req: 'R-04', handedFrom: null });
+  const requests = [
+    { id: 'R-02', by: 'kushal', tool: 'gh', job: 2, asked: 2, why: 'Create new micro-frontend repos from a template, with branch protection', dur: 180,
+      status: 'admin', when: '14 Dec, 15:05', log: [['Request sent', '14 Dec, 15:05'], ['Checked: high risk', '14 Dec, 15:05']], dupOf: null, dupWhy: '' },
+    { id: 'R-04', by: 'aditya', tool: 'st', job: 1, asked: 1, why: 'P1 INC-2291: payment webhooks failing', dur: 0, status: 'breakglass', incident: 'INC-2291',
+      when: '15 Dec, 02:10', key: 'K-039', log: [['Break-glass key K-039 issued', '15 Dec, 02:12'], ['Waiting for morning review by Prakash Hegde', 'by 11:00']], dupOf: null, dupWhy: '' }
+  ];
+  const notes = [
+    { to: 'keshav', text: 'New high-risk request R-02 from Kushal Bhat: GitHub org admin.', when: '14 Dec, 15:05' },
+    { to: 'sameer', text: 'FYI: Kushal Bhat asked for GitHub org admin (R-02). Keshav Pillai decides.', when: '14 Dec, 15:05' },
+    { to: 'prakash', text: 'Break-glass: Aditya Kulkarni issued K-039 (Stripe webhooks) for P1 INC-2291. Please review by 11:00.', when: '15 Dec, 02:12' },
+    { to: 'vipin', text: 'FYI: Aditya Kulkarni used break-glass for INC-2291 (K-039, ends 14:12).', when: '15 Dec, 02:12' },
+    { to: 'chandrakant', text: 'Break-glass used: K-039 (Stripe) by Aditya Kulkarni for P1 INC-2291.', when: '15 Dec, 02:12' }
+  ];
+  return { keys, requests, notes, left: [], seen: {}, nextKey: 40, nextReq: 5 };
+}
+
+/* ================= STATE ================= */
+const STORE = 'kestrel-keys-v1';
+let DB = load();
+let U = null;            // signed-in person id
+let tab = null;          // current section
+let F = {};              // form state (not saved)
+let ui = { filter: 'all', search: '', open: null, confirm: null };
+
+function load() { try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && s.keys) return s; } catch (e) {} return seed(); }
+function save() { try { localStorage.setItem(STORE, JSON.stringify(DB)); } catch (e) {} }
+
+/* ================= HELPERS ================= */
+const $ = (id) => document.getElementById(id);
+const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const P = (id) => PEOPLE.find((p) => p.id === id);
+const byName = (n) => PEOPLE.find((p) => p.name === n);
+const dt = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const addDays = (s, n) => { const d = dt(s); d.setDate(d.getDate() + n); return iso(d); };
+const fmt = (s) => dt(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const daysSince = (s) => Math.round((dt(TODAY_ISO) - dt(s)) / 864e5);
+const now = () => { const d = new Date(); return '15 Dec, ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+const notify = (to, text) => DB.notes.unshift({ to, text, when: now() });
+const unread = (id) => DB.notes.filter((n) => n.to === id).length - (DB.seen[id] || 0);
+const isLeft = (id) => DB.left.includes(id);
+const reqTier = (r) => (r.dupOf ? 'med' : TOOLS[r.tool].jobs[r.job].tier);
+const avatar = (p) => `<span class="av ${p.role}" aria-hidden="true">${esc(p.name.split(' ').map((w) => w[0]).join('').slice(0, 2))}</span>`;
+const tag = (cls, text) => `<span class="tag ${cls}">${esc(text)}</span>`;
+
+function flags(k) {
+  if (k.status !== 'active') return [tag('plain', 'Turned off')];
+  const f = [];
+  if (k.breakglass) f.push(tag('wait', 'Break-glass'));
+  if (!k.owner) f.push(tag('risk', 'No owner'));
+  if (k.handedFrom) f.push(tag('wait', 'Handed over'));
+  if (daysSince(k.last) > 180) f.push(tag('wait', 'Unused 6+ months'));
+  if (k.level === 'Admin') f.push(tag('risk', 'Admin'));
+  if (k.critical) f.push(tag('plain', 'Critical'));
+  if (!k.ends) f.push(tag('plain', 'No end date'));
+  return f;
+}
+const FILTERS = {
+  all: ['All active keys', (k) => k.status === 'active'],
+  noowner: ['No owner', (k) => k.status === 'active' && !k.owner],
+  stale: ['Unused 6+ months', (k) => k.status === 'active' && daysSince(k.last) > 180],
+  admin: ['Admin access', (k) => k.status === 'active' && k.level === 'Admin'],
+  critical: ['Critical, no owner', (k) => k.status === 'active' && k.critical && !k.owner],
+  noend: ['No end date', (k) => k.status === 'active' && !k.ends],
+  breakglass: ['Break-glass', (k) => k.breakglass],
+  off: ['Turned off', (k) => k.status !== 'active']
+};
+
+/* ================= ACTIONS ================= */
+function issue(r) {
+  const p = P(r.by), j = TOOLS[r.tool].jobs[r.job];
+  const id = 'K-0' + DB.nextKey++;
+  DB.keys.push({ id, tool: TOOLS[r.tool].name, usedBy: 'Requested in ' + r.id, can: j.scope, level: j.level, creator: p.name, owner: p.name,
+    team: p.team, creatorLeft: false, purpose: r.why, created: TODAY_ISO, last: TODAY_ISO, critical: false, notes: '',
+    ends: addDays(TODAY_ISO, r.dur), endsTime: null, status: 'active', breakglass: false, req: r.id, handedFrom: null });
+  r.status = 'issued'; r.key = id; r.log.push(['Key ' + id + ' delivered to vault', now()]);
+  notify(r.by, `${r.id} approved. Key ${id} (${TOOLS[r.tool].name}: ${j.scope}) is in your vault. It ends on ${fmt(addDays(TODAY_ISO, r.dur))}.`);
+  if (p.manager) notify(p.manager, `FYI: ${p.name} now owns ${id} (${TOOLS[r.tool].name}, ${j.label.toLowerCase()}).`);
+}
+
+function submitRequest() {
+  const me = P(U), t = TOOLS[F.tool], j = t.jobs[F.job];
+  const id = 'R-0' + DB.nextReq++;
+  if (j.dup && F.dup === 'reuse') {
+    const k = DB.keys.find((x) => x.id === j.dup);
+    DB.requests.unshift({ id, by: U, tool: F.tool, job: F.job, asked: F.job, why: F.why, dur: F.dur, status: 'reuse', when: now(), dupOf: j.dup, dupWhy: '',
+      log: [['Request sent', now()], ['Matched existing key ' + j.dup, now()], ['Asked ' + (k.owner || 'its team') + ' to share its data', now()]] });
+    notify(U, `${id}: no new key needed. ${k.owner || 'The owning team'} was asked to share what ${j.dup} already provides.`);
+    return id;
+  }
+  const r = { id, by: U, tool: F.tool, job: F.job, asked: F.job, why: F.why, dur: F.dur, when: now(), dupOf: j.dup && F.dup === 'new' ? j.dup : null,
+    dupWhy: F.dupWhy || '', log: [['Request sent', now()]] };
+  const tier = reqTier(r);
+  r.log.push(['Checked: ' + TIERS[tier].name.toLowerCase(), now()]);
+  DB.requests.unshift(r);
+  if (tier === 'low') { r.log.push(['Approved automatically', now()]); issue(r); return id; }
+  r.status = 'admin';
+  notify(t.admin, `New ${TIERS[tier].name.toLowerCase()} request ${id} from ${me.name}: ${t.name}, ${j.label.toLowerCase()}.` + (r.dupOf ? ` Possible duplicate of ${r.dupOf}.` : ''));
+  if (me.manager) notify(me.manager, `FYI: ${me.name} asked for ${t.name} (${j.label.toLowerCase()}). ${P(t.admin).name} decides.`);
+  return id;
+}
+
+function decide(r, how, opts) {
+  const me = P(U), t = TOOLS[r.tool];
+  if (how === 'decline') {
+    r.status = 'declined'; r.reason = opts.reason; r.log.push(['Declined by ' + me.name + ': ' + opts.reason, now()]);
+    notify(r.by, `${r.id} was declined by ${me.name}: "${opts.reason}". You can send a new request with a smaller job.`);
+    return;
+  }
+  if (me.role === 'security') { r.log.push(['Signed off by Security (' + me.name + ')', now()]); issue(r); return; }
+  if (how === 'change') { r.job = opts.job; r.dur = opts.dur; r.changed = true; r.log.push(['Approved with changes by ' + me.name + ': ' + t.jobs[r.job].scope, now()]); }
+  else r.log.push(['Approved by ' + me.name, now()]);
+  if (t.jobs[r.job].tier === 'high') {
+    r.status = 'security'; r.log.push(['With Security for a second sign-off', now()]);
+    notify('chandrakant', `Sign-off needed: ${r.id} (${t.name}, ${t.jobs[r.job].label.toLowerCase()}) approved by ${me.name}.`);
+    notify(r.by, `${r.id} approved by ${me.name}. It now needs a second sign-off from Security.`);
+  } else issue(r);
+}
+
+function turnOff(k) {
+  k.status = 'off'; k.offBy = P(U).name;
+  const o = k.owner && byName(k.owner);
+  if (o && o.id !== U) notify(o.id, `${k.id} (${k.tool}) was turned off by ${P(U).name}.`);
+}
+
+function offboard(pid) {
+  const p = P(pid), mgr = P(p.manager);
+  DB.left.push(pid);
+  const mine = DB.keys.filter((k) => k.status === 'active' && k.owner === p.name);
+  mine.forEach((k) => { k.owner = mgr.name; k.handedFrom = p.name; });
+  DB.requests.filter((r) => r.by === pid && ['admin', 'security'].includes(r.status)).forEach((r) => { r.status = 'cancelled'; r.log.push(['Cancelled: requester left Kestrel', now()]); });
+  notify(mgr.id, `${p.name} has left Kestrel. ${mine.length} key${mine.length === 1 ? '' : 's'} moved to you. Keep or turn off each one within 14 days.`);
+  notify('chandrakant', `Offboarding: ${p.name} left. ${mine.length} key(s) handed to ${mgr.name}.`);
+  return mine.length;
+}
+
+/* ================= SHARED VIEWS ================= */
+function statusTag(r) {
+  return {
+    admin: tag('wait', 'With ' + P(TOOLS[r.tool].admin).name), security: tag('wait', 'With Security'), issued: tag('ok', 'Approved' + (r.changed ? ' with changes' : '')),
+    declined: tag('risk', 'Declined'), reuse: tag('ok', 'Reusing ' + r.dupOf), breakglass: tag('wait', 'Break-glass, awaiting review'),
+    reviewed: tag('ok', 'Reviewed'), cancelled: tag('plain', 'Cancelled')
+  }[r.status] || '';
+}
+function requestCard(r, actions) {
+  const t = TOOLS[r.tool], j = t.jobs[r.job], asked = t.jobs[r.asked], p = P(r.by);
+  const dupK = r.dupOf && DB.keys.find((k) => k.id === r.dupOf);
+  return `<div class="card">
+    <div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(r.id)} · ${esc(p.name)} wants a ${esc(t.name)} key</h3>${statusTag(r)}</div>
+    <dl class="facts">
+      <div><dt>Asked for</dt><dd>${esc(asked.label)} ${tag(TIERS[r.dupOf && r.status !== 'reuse' ? 'med' : asked.tier].cls, TIERS[r.dupOf && r.status !== 'reuse' ? 'med' : asked.tier].name)}</dd></div>
+      ${r.changed ? `<div><dt>Approved instead</dt><dd>${esc(j.scope)}</dd></div>` : `<div><dt>Access</dt><dd>${esc(j.scope)}</dd></div>`}
+      <div><dt>What it's for</dt><dd>${esc(r.why)}</dd></div>
+      <div><dt>Requester</dt><dd>${esc(p.name)}, ${esc(p.team)}${p.manager ? '. Manager ' + esc(P(p.manager).name) + ' is informed.' : ''}</dd></div>
+      <div><dt>Duration</dt><dd>${r.incident ? '12 hours (break-glass)' : r.dur + ' days'}</dd></div>
+      ${r.incident ? `<div><dt>Incident</dt><dd>${esc(r.incident)}</dd></div>` : ''}
+      ${r.key ? `<div><dt>Key</dt><dd>${esc(r.key)}</dd></div>` : ''}
+    </dl>
+    ${dupK && r.status !== 'reuse' ? `<div class="warn"><b>Possible duplicate of ${esc(r.dupOf)}</b> (${esc(dupK.purpose || dupK.can)}). Requester's reason: "${esc(r.dupWhy || 'none given')}"</div>` : ''}
+    ${r.reason ? `<p><b>Reason given:</b> ${esc(r.reason)}</p>` : ''}
+    <details><summary style="cursor:pointer;min-height:32px">History (${r.log.length} steps)</summary><ul class="list">${r.log.map((l) => `<li>${esc(l[0])} <span>· ${esc(l[1])}</span></li>`).join('')}</ul></details>
+    ${actions || ''}
+  </div>`;
+}
+
+function keyTable(keys) {
+  if (!keys.length) return `<p class="box">No keys here.</p>`;
+  return `<div class="scroll"><table>
+    <thead><tr><th>Key</th><th>Tool</th><th>What it can do</th><th>Owner</th><th class="hide-sm">Last used</th><th>Ends</th><th>Flags</th></tr></thead>
+    <tbody>${keys.map((k) => `<tr>
+      <td><button class="link" data-a="openkey:${esc(k.id)}">${esc(k.id)}</button></td>
+      <td>${esc(k.tool)}</td><td>${esc(k.can)}</td>
+      <td>${k.owner ? esc(k.owner) : '<b style="color:var(--risk)">Nobody</b>'}</td>
+      <td class="hide-sm">${daysSince(k.last) === 0 ? 'Today' : daysSince(k.last) + ' days ago'}</td>
+      <td>${k.ends ? fmt(k.ends) + (k.endsTime ? ', ' + esc(k.endsTime) : '') : '—'}</td>
+      <td>${flags(k).join('')}</td></tr>`).join('')}</tbody></table></div>`;
+}
+
+function keyDetail(k) {
+  if (!k) return '';
+  const me = P(U);
+  const canOff = k.status === 'active' && (k.owner === me.name || me.role === 'security' || (me.role === 'admin' && TOOLS[me.tool].name === k.tool));
+  const canRenew = k.status === 'active' && k.owner === me.name && k.ends && !k.breakglass;
+  return `<div class="card" style="border:2px solid var(--ink)">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(k.id)} · ${esc(k.tool)}</h2><button class="btn light small" data-a="closekey">Close</button></div>
+    <div class="row" style="margin-top:8px">${flags(k).join('')}</div>
+    <dl class="facts">
+      <div><dt>What it can do</dt><dd>${esc(k.can)} (${esc(k.level)})</dd></div>
+      <div><dt>Used by</dt><dd>${esc(k.usedBy)}</dd></div>
+      <div><dt>Why it exists</dt><dd>${esc(k.purpose || 'Nobody knows')}</dd></div>
+      <div><dt>Owner</dt><dd>${esc(k.owner || 'Nobody')}${k.handedFrom ? ' (handed over from ' + esc(k.handedFrom) + ')' : ''}</dd></div>
+      <div><dt>Created by</dt><dd>${esc(k.creator)}${k.creatorLeft ? ' (has left Kestrel)' : ''} · ${fmt(k.created)}</dd></div>
+      <div><dt>Last used</dt><dd>${fmt(k.last)} (${daysSince(k.last)} days ago)</dd></div>
+      <div><dt>Ends</dt><dd>${k.ends ? fmt(k.ends) + (k.endsTime ? ', ' + esc(k.endsTime) : '') : 'Never (made before this process)'}</dd></div>
+      <div><dt>Something depends on it?</dt><dd>${k.critical ? 'Yes' : 'No'}</dd></div>
+    </dl>
+    ${k.notes ? `<p><b>Notes:</b> ${esc(k.notes)}</p>` : ''}
+    ${k.status !== 'active' ? `<p>${tag('plain', 'Turned off')} by ${esc(k.offBy || 'expiry')}${k.offWhy ? ': ' + esc(k.offWhy) : ''}</p>` : ''}
+    ${ui.confirm === k.id ? `<div class="warn"><h3>Turn off ${esc(k.id)}?</h3>
+      ${k.critical ? `<p><b>Something important depends on this key.</b> ${esc(k.notes)}. Turning it off will break it.</p>` : '<p>Anything still using this key will stop working.</p>'}
+      <div class="row"><button class="btn red" data-a="off:${esc(k.id)}">Yes, turn it off</button><button class="btn light" data-a="canceloff">Cancel</button></div></div>`
+    : `<div class="row">${canRenew ? `<button class="btn" data-a="renew:${esc(k.id)}">Renew for 90 days</button>` : ''}${canOff ? `<button class="btn light" data-a="askoff:${esc(k.id)}" style="color:var(--risk)">Turn off</button>` : ''}</div>`}
+  </div>`;
+}
+
+function inbox() {
+  const mine = DB.notes.filter((n) => n.to === U);
+  DB.seen[U] = mine.length; save();
+  return `<h2>Inbox</h2><p class="sub">In the real product these arrive as Slack messages.</p>
+    ${mine.length ? `<ul class="list">${mine.map((n) => `<li>${esc(n.text)}<br><span>${esc(n.when)}</span></li>`).join('')}</ul>` : '<p class="box">Nothing yet.</p>'}`;
+}
+
+/* ================= LOGIN ================= */
+function loginView() {
+  const groups = Object.keys(ROLE_NAMES).map((role) => `<h3 class="role-h">${ROLE_NAMES[role]}</h3>
+    <div class="grid">${PEOPLE.filter((p) => p.role === role).map((p) => `<button class="who" data-a="login:${p.id}" ${isLeft(p.id) ? 'disabled' : ''}>
+      ${avatar(p)}<div><b>${esc(p.name)}</b><span>${isLeft(p.id) ? 'Has left Kestrel' : esc(p.line)}</span></div></button>`).join('')}</div>`).join('');
+  return `<h1>Kestrel key requests</h1>
+    <p class="sub">A working prototype built on my mock data: 38 existing keys and the 4 new requests. Pick who you want to be. Each person sees what their role needs, and what one person does shows up for the others.</p>
+    <div class="box"><h3>Try this order</h3>
+      <ol style="margin:0;padding-left:20px">
+        <li><b>Gaurav</b>: ask for read-only Salesforce. It's approved in seconds.</li>
+        <li><b>Keshav</b>: decide Kushal's GitHub admin request. Try "Approve with changes".</li>
+        <li><b>Snighdha</b>: ask for Zendesk tickets. The app points her to K-007.</li>
+        <li><b>Aditya</b>: issue a break-glass key; then <b>Prakash</b> reviews it.</li>
+        <li><b>Chandrakant</b>: see every key, filter the risky ones, sign off high-risk requests.</li>
+        <li><b>Anil</b>: offboard someone; their manager gets their keys.</li>
+      </ol></div>
+    ${groups}
+    <p class="hint" style="margin-top:24px">Demo login, no passwords. At Kestrel this would be the company's single sign-on.</p>
+    <button class="btn light" data-a="reset" style="margin-top:16px">Reset all data to the start</button>`;
+}
+
+/* ================= REQUESTER ================= */
+function newForm() {
+  if (!F.tool) F = { tool: 'sf', job: 0, why: '', dur: 90, dup: null, dupWhy: '' };
+  const me = P(U), t = TOOLS[F.tool], j = t.jobs[F.job];
+  const reuse = j.dup && F.dup === 'reuse';
+  const dupKey = j.dup && DB.keys.find((k) => k.id === j.dup);
+  const tier = j.dup && F.dup === 'new' ? 'med' : j.tier;
+  const who = reuse ? `${dupKey.owner || 'The owning team'}, who owns ${j.dup}, is asked to share it.`
+    : tier === 'low' ? `Approved automatically. Your manager, ${P(me.manager).name}, gets an FYI.`
+    : tier === 'med' ? `${P(t.admin).name}, the ${t.name} admin, decides.`
+    : `${P(t.admin).name} (${t.name} admin) and Security (Chandrakant Patil) both decide.`;
+  const noWhy = !F.why.trim();
+  return `<p class="step">5 questions, about 1 minute. Name, team and manager come from HR.</p>
+    <h2>Ask for a key</h2>
+    <div class="q" style="margin-top:20px"><span class="lab">1. Which tool?</span>
+      <div class="opts">${Object.keys(TOOLS).map((k) => `<button class="opt" aria-pressed="${F.tool === k}" data-a="ftool:${k}">${esc(TOOLS[k].name)}</button>`).join('')}</div></div>
+    <div class="q"><span class="lab">2. What does it need to do?</span>
+      <div class="opts col">${t.jobs.map((x, i) => `<button class="opt" aria-pressed="${F.job === i}" data-a="fjob:${i}">${esc(x.label)}<small>Access given: ${esc(x.scope)}</small></button>`).join('')}</div>
+      <p class="hint">Each job gives the smallest access that does it.</p></div>
+    ${dupKey ? `<div class="warn"><h3>A key that does this already exists</h3>
+      <p><b>${esc(dupKey.id)}</b> (${esc(dupKey.usedBy)}): ${esc(dupKey.purpose || dupKey.can)}. Owner: <b>${esc(dupKey.owner || 'nobody')}</b>. Last used ${daysSince(dupKey.last) === 0 ? 'today' : daysSince(dupKey.last) + ' days ago'}.</p>
+      <div class="opts"><button class="opt" aria-pressed="${F.dup === 'reuse'}" data-a="fdup:reuse">Use the existing key's data</button><button class="opt" aria-pressed="${F.dup === 'new'}" data-a="fdup:new">I still need a new key</button></div>
+      ${F.dup === 'new' ? `<label for="dupWhy" style="display:block;margin-top:14px;font-weight:700">Why doesn't ${esc(dupKey.id)} work for you?</label><textarea id="dupWhy" rows="2" data-f="dupWhy">${esc(F.dupWhy)}</textarea>` : ''}
+    </div>` : ''}
+    <div class="next"><p>${reuse ? tag('ok', 'No new key needed') : tag(TIERS[tier].cls, TIERS[tier].name)}</p>
+      <p><b>Who decides:</b> ${esc(who)}</p><p style="margin:0"><b>How long:</b> ${reuse ? 'Usually the same day' : TIERS[tier].eta}</p></div>
+    <div class="q"><label for="why">3. Why do you need it?</label>
+      <textarea id="why" rows="2" data-f="why" placeholder="e.g. Pipeline-by-region dashboard in Looker for sales leadership">${esc(F.why)}</textarea>
+      <p class="hint">One line. Anyone who finds this key later will see it.</p></div>
+    <div class="q"><span class="lab">4. For how long?</span>
+      <div class="opts">${[30, 90, 180].map((d) => `<button class="opt" aria-pressed="${F.dur === d}" data-a="fdur:${d}">${d} days</button>`).join('')}</div>
+      <p class="hint">Ends on ${fmt(addDays(TODAY_ISO, F.dur))}. You can renew in one click if it's still in use.</p></div>
+    <div class="q"><label for="team">5. Backup owner (a team)</label><input type="text" id="team" value="${esc(me.team)}" readonly>
+      <p class="hint">If you leave Kestrel, the key goes to your team, never to nobody.</p></div>
+    <div class="row"><button class="btn" id="sendBtn" data-a="send" ${noWhy || (j.dup && !F.dup) ? 'disabled' : ''}>${reuse ? 'Ask for access to the existing data' : 'Send request'}</button></div>
+    <p class="hint" id="sendHint">${j.dup && !F.dup ? 'Choose an option in the yellow box first.' : noWhy ? 'Fill in question 3 to send.' : ''}</p>`;
+}
+
+function urgentForm() {
+  if (!F.inc) F = { inc: 'INC-2291', job: 1 };
+  const inc = INCIDENTS.find((i) => i.id === F.inc), t = TOOLS[inc.tool], ok = ['P1', 'P2'].includes(inc.pri);
+  const k029 = DB.keys.find((k) => k.id === 'K-029' && k.status === 'active' && k.owner === P(U).name);
+  return `<p class="step">You're on call tonight</p><h2>Urgent key (break-glass)</h2>
+    <p class="sub">For a P1 or P2 incident only. You get the key at once, it ends by itself after 12 hours, and the tool admin, your manager and Security are told straight away.</p>
+    <div class="q"><span class="lab">Which incident?</span><div class="opts col">${INCIDENTS.map((i) => `<button class="opt" aria-pressed="${F.inc === i.id}" data-a="finc:${i.id}">${esc(i.id)} · ${esc(i.pri)}<small>${esc(i.title)}</small></button>`).join('')}</div></div>
+    ${ok ? `<div class="q"><span class="lab">What does the fix need? (${esc(t.name)})</span><div class="opts col">${t.jobs.map((x, i) => `<button class="opt" aria-pressed="${F.job === i}" data-a="fujob:${i}">${esc(x.label)}<small>${esc(x.scope)}</small></button>`).join('')}</div></div>
+      <button class="btn" data-a="breakglass">Issue key now (ends in 12 hours)</button>`
+    : `<div class="warn"><b>Break-glass is only for P1 and P2 incidents.</b> For ${esc(inc.pri)}, use a normal request: medium-risk requests are decided within 4 work hours.</div>`}
+    ${k029 ? `<div class="warn" style="margin-top:24px"><h3>While you're here: you still own K-029</h3><p>A full live-mode Stripe key made to test refunds in September 2025, unused since.</p><button class="btn" data-a="askoff:K-029">Review K-029</button></div>` : ''}
+    <div class="why"><h3>Why break-glass</h3><p>An approver woken at 2 AM adds 30+ minutes and still says yes without a real review. Instead: only on-call people with a P1 or P2 can use it, keys end by themselves, and everyone sees it. Warning sign: break-glass used for more than 5% of requests.</p></div>`;
+}
+
+function requesterView() {
+  const me = P(U);
+  if (tab === 'new') return newForm();
+  if (tab === 'urgent') return urgentForm();
+  if (tab === 'reqs') {
+    const mine = DB.requests.filter((r) => r.by === U);
+    return `<h2>My requests</h2><p class="sub">Every step is shown, so you never have to chase anyone.</p>${mine.length ? mine.map((r) => requestCard(r)).join('') : '<p class="box">No requests yet.</p>'}`;
+  }
+  if (tab === 'inbox') return inbox();
+  const keys = DB.keys.filter((k) => k.owner === me.name);
+  return `${ui.open ? keyDetail(DB.keys.find((k) => k.id === ui.open)) : ''}
+    <h2>My keys</h2><p class="sub">Keys you own. Each one has an end date; renew the ones you still use.</p>
+    ${keys.length ? keyTable(keys) : `<div class="box"><p>You don't own any keys yet.</p><button class="btn" data-a="tab:new">Ask for a key</button></div>`}`;
+}
+
+/* ================= MANAGER ================= */
+function managerView() {
+  const me = P(U);
+  if (tab === 'inbox') return inbox();
+  const reports = PEOPLE.filter((p) => p.manager === U);
+  const names = reports.map((p) => p.name);
+  const handed = DB.keys.filter((k) => k.status === 'active' && k.owner === me.name && k.handedFrom);
+  if (tab === 'handed') return `<h2>Handed over to you</h2><p class="sub">When someone in your team leaves, their keys come to you. Keep or turn off each one within 14 days, so no key is left without an owner.</p>
+    ${handed.length ? handed.map((k) => `<div class="card"><h3>${esc(k.id)} · ${esc(k.tool)}</h3><p>${esc(k.can)}. From ${esc(k.handedFrom)}. ${esc(k.purpose || 'Purpose unknown')}.</p>
+      ${k.critical ? '<p><b>Something important depends on this key.</b></p>' : ''}
+      <div class="row"><button class="btn" data-a="keep:${esc(k.id)}">Keep it (I own it now)</button><button class="btn light" data-a="off:${esc(k.id)}" style="color:var(--risk)">Turn it off</button></div></div>`).join('')
+      : '<p class="box">Nothing to decide.</p>'}`;
+  const reqs = DB.requests.filter((r) => reports.some((p) => p.id === r.by));
+  const keys = DB.keys.filter((k) => k.status === 'active' && (names.includes(k.owner) || (k.owner === me.name && k.handedFrom)));
+  return `${ui.open ? keyDetail(DB.keys.find((k) => k.id === ui.open)) : ''}
+    <h2>My team</h2><p class="sub">You're kept informed, but you don't approve keys: the tool admin knows the tool, so they decide.</p>
+    <h3>Keys your team owns</h3>${keyTable(keys)}
+    <h3 style="margin-top:28px">Your team's requests</h3>${reqs.length ? reqs.map((r) => requestCard(r)).join('') : '<p class="box">None yet.</p>'}`;
+}
+
+/* ================= TOOL ADMIN ================= */
+function adminView() {
+  const me = P(U), t = TOOLS[me.tool];
+  if (tab === 'inbox') return inbox();
+  if (tab === 'tkeys') {
+    const keys = DB.keys.filter((k) => k.tool === t.name);
+    return `${ui.open ? keyDetail(DB.keys.find((k) => k.id === ui.open)) : ''}<h2>All ${esc(t.name)} keys</h2><p class="sub">${keys.filter((k) => k.status === 'active').length} active. Open one to see who owns it, or turn it off.</p>${keyTable(keys)}`;
+  }
+  const queue = DB.requests.filter((r) => r.tool === me.tool && ['admin', 'breakglass'].includes(r.status));
+  const done = DB.requests.filter((r) => r.tool === me.tool && !['admin', 'breakglass'].includes(r.status));
+  return `<h2>Requests to decide</h2><p class="sub">Everything you need is on one screen. If someone asked for too much, approve a smaller job instead of saying no.</p>
+    ${queue.length ? queue.map((r) => requestCard(r, adminActions(r))).join('') : '<p class="box">Nothing waiting.</p>'}
+    ${done.length ? `<h3 style="margin-top:28px">Decided</h3>${done.map((r) => requestCard(r)).join('')}` : ''}`;
+}
+
+function adminActions(r) {
+  const t = TOOLS[r.tool];
+  if (r.status === 'breakglass') return `<div class="box" style="margin-top:16px"><h3>Morning review</h3><p>${esc(P(r.by).name)} used break-glass. The key ends 12 hours after it was issued unless you keep it.</p>
+    <div class="row"><button class="btn" data-a="bgkeep:${r.id}">Make it a normal 90-day key</button><button class="btn light" data-a="bgend:${r.id}">Let it end</button></div></div>`;
+  if (F.mode === 'change' && F.rid === r.id) return `<div class="box" style="margin-top:16px"><h3>Give only this access</h3>
+    <div class="opts col">${t.jobs.map((x, i) => `<button class="opt" aria-pressed="${F.job === i}" data-a="cjob:${i}">${esc(x.label)} ${tag(TIERS[x.tier].cls, TIERS[x.tier].name)}<small>${esc(x.scope)}</small></button>`).join('')}</div>
+    <div class="opts">${[30, 90, 180].map((d) => `<button class="opt" aria-pressed="${F.dur === d}" data-a="cdur:${d}">${d} days</button>`).join('')}</div>
+    <p class="hint">${t.jobs[F.job].tier === 'high' ? 'Still high risk, so it goes to Security next.' : 'Not high risk, so the key is issued as soon as you confirm.'}</p>
+    <div class="row" style="margin-top:12px"><button class="btn" data-a="cconfirm:${r.id}">Confirm</button><button class="btn light" data-a="cancelmode">Back</button></div></div>`;
+  if (F.mode === 'decline' && F.rid === r.id) return `<div class="box" style="margin-top:16px"><label for="reason" style="font-weight:700">Reason (required, sent to the requester)</label>
+    <textarea id="reason" rows="2" data-f="reason">${esc(F.reason || '')}</textarea>
+    <div class="row" style="margin-top:12px"><button class="btn red" id="declineBtn" data-a="dconfirm:${r.id}" ${(F.reason || '').trim() ? '' : 'disabled'}>Decline request</button><button class="btn light" data-a="cancelmode">Back</button></div></div>`;
+  const high = t.jobs[r.job].tier === 'high';
+  return `${high ? `<div class="box" style="background:var(--ok-bg);color:var(--ok)"><b>Suggested smaller access:</b> ${esc(t.jobs[1].scope)}. Check whether it covers what they said it's for.</div>` : ''}
+    <div class="row" style="margin-top:16px"><button class="btn" data-a="mchange:${r.id}">Approve with changes</button>
+    <button class="btn light" data-a="approve:${r.id}">Approve as asked</button>
+    <button class="btn light" data-a="mdecline:${r.id}" style="color:var(--risk)">Decline</button></div>
+    ${high ? '<p class="hint">High risk always needs a second sign-off from Security.</p>' : ''}`;
+}
+
+/* ================= SECURITY ================= */
+function securityView() {
+  if (tab === 'inbox') return inbox();
+  if (tab === 'signoff') {
+    const q = DB.requests.filter((r) => r.status === 'security');
+    return `<h2>Sign-offs</h2><p class="sub">Only high-risk requests reach you, after the tool admin has approved them. That keeps it to a few a week for a team of 3.</p>
+      ${q.length ? q.map((r) => requestCard(r, F.mode === 'decline' && F.rid === r.id ? adminActions(r) : `<div class="row" style="margin-top:16px"><button class="btn" data-a="approve:${r.id}">Sign off</button><button class="btn light" data-a="mdecline:${r.id}" style="color:var(--risk)">Decline</button></div>`)).join('') : '<p class="box">Nothing to sign off.</p>'}`;
+  }
+  if (tab === 'activity') return `<h2>All requests</h2><p class="sub">Everything that went through the process, newest first.</p>${DB.requests.map((r) => requestCard(r)).join('')}`;
+  const active = DB.keys.filter((k) => k.status === 'active');
+  const cnt = (f) => DB.keys.filter(FILTERS[f][1]).length;
+  const s = ui.search.trim().toLowerCase();
+  const list = DB.keys.filter(FILTERS[ui.filter][1]).filter((k) => !s || [k.id, k.tool, k.can, k.owner, k.creator, k.purpose, k.usedBy].join(' ').toLowerCase().includes(s));
+  const pct = (n) => Math.round((n / active.length) * 100) + '%';
+  return `${ui.open ? keyDetail(DB.keys.find((k) => k.id === ui.open)) : ''}
+    <h2>Every key at Kestrel</h2>
+    <p class="sub">${active.length} active keys. Click a number to see those keys. If a key leaks, search its ID: what it can do and who owns it takes seconds, not 3 days.</p>
+    <div class="stats">
+      ${['noowner', 'stale', 'admin', 'critical', 'noend'].map((f) => `<button class="stat" data-a="filter:${f}"><b>${cnt(f)}</b><span>${FILTERS[f][0]}${f !== 'critical' ? ' · ' + pct(cnt(f)) : ''}</span></button>`).join('')}
+    </div>
+    <label for="search" style="font-weight:700">Find a key</label>
+    <input type="search" id="search" data-f="search" value="${esc(ui.search)}" placeholder="Key ID, tool, owner or purpose, e.g. K-038">
+    <div class="chips" style="margin-top:12px">${Object.keys(FILTERS).map((f) => `<button class="opt" style="min-height:40px;padding:4px 12px;font-size:15px" aria-pressed="${ui.filter === f}" data-a="filter:${f}">${FILTERS[f][0]} (${cnt(f)})</button>`).join('')}</div>
+    ${keyTable(list)}`;
+}
+
+/* ================= IT ================= */
+function itView() {
+  if (tab === 'inbox') return inbox();
+  const staff = PEOPLE.filter((p) => p.role === 'requester');
+  return `<h2>Offboarding</h2><p class="sub">When someone leaves, their keys move to their manager straight away. Today, 9 of the 38 sample keys belong to people who left, and nobody took them over.</p>
+    ${F.done ? `<div class="box" style="background:var(--ok-bg)">${esc(F.done)}</div>` : ''}
+    ${staff.map((p) => { const n = DB.keys.filter((k) => k.status === 'active' && k.owner === p.name).length; return `<div class="card row" style="justify-content:space-between">
+      <div><b>${esc(p.name)}</b> · ${esc(p.team)}<br><span class="hint">${isLeft(p.id) ? 'Left Kestrel' : n + ' key' + (n === 1 ? '' : 's') + ' · manager ' + esc(P(p.manager).name)}</span></div>
+      ${isLeft(p.id) ? tag('plain', 'Offboarded') : `<button class="btn light" data-a="offboard:${p.id}">Mark as leaving</button>`}</div>`; }).join('')}`;
+}
+
+/* ================= SHELL ================= */
+const TABS = {
+  requester: (p) => [['keys', 'My keys'], ['new', 'Ask for a key'], ...(p.onCall ? [['urgent', 'Urgent key']] : []), ['reqs', 'My requests'], ['inbox', 'Inbox']],
+  manager: () => [['team', 'My team'], ['handed', 'Handed over'], ['inbox', 'Inbox']],
+  admin: (p) => [['queue', 'To decide'], ['tkeys', TOOLS[p.tool].name + ' keys'], ['inbox', 'Inbox']],
+  security: () => [['all', 'All keys'], ['signoff', 'Sign-offs'], ['activity', 'All requests'], ['inbox', 'Inbox']],
+  it: () => [['offboard', 'Offboarding'], ['inbox', 'Inbox']]
+};
+function badge(p, id) {
+  if (id === 'inbox') return unread(p.id);
+  if (id === 'queue') return DB.requests.filter((r) => r.tool === p.tool && ['admin', 'breakglass'].includes(r.status)).length;
+  if (id === 'signoff') return DB.requests.filter((r) => r.status === 'security').length;
+  if (id === 'handed') return DB.keys.filter((k) => k.status === 'active' && k.owner === p.name && k.handedFrom).length;
+  return 0;
+}
+
+function render(focus) {
+  const hdr = $('hdr');
+  if (!U) {
+    hdr.innerHTML = `<div class="top"><span class="brand">Kestrel Keys</span></div>`;
+    $('app').innerHTML = loginView();
+  } else {
+    const p = P(U), tabs = TABS[p.role](p);
+    if (!tab || !tabs.some((t) => t[0] === tab)) tab = tabs[0][0];
+    const view = { requester: requesterView, manager: managerView, admin: adminView, security: securityView, it: itView }[p.role]();
+    hdr.innerHTML = `<div class="top"><span class="brand">Kestrel Keys</span>
+      <span class="me">${avatar(p)}<span class="who-txt">Signed in as <b>${esc(p.name)}</b> · ${ROLE_SHORT[p.role]}${p.tool ? ' (' + esc(TOOLS[p.tool].name) + ')' : ''}</span> <button class="btn light small" data-a="logout">Switch person</button></span></div>
+      <nav aria-label="Sections">${tabs.map(([id, label]) => { const c = badge(p, id); return `<button data-a="tab:${id}" ${tab === id ? 'aria-current="page"' : ''}>${esc(label)}${c > 0 ? `<span class="badge">${c}</span>` : ''}</button>`; }).join('')}</nav>`;
+    $('app').innerHTML = view;
+  }
+  if (focus) {
+    const el = document.getElementById(focus) || document.querySelector(`[data-a="${CSS.escape(focus)}"]`);
+    if (el) { el.focus(); if (el.setSelectionRange && el.value) el.setSelectionRange(el.value.length, el.value.length); }
+  }
+}
+
+/* ================= EVENTS ================= */
+function onAction(a) {
+  const i = a.indexOf(':'), k = i < 0 ? a : a.slice(0, i), v = i < 0 ? '' : a.slice(i + 1);
+  const req = () => DB.requests.find((r) => r.id === v);
+  const key = () => DB.keys.find((x) => x.id === v);
+  let top = false;
+  switch (k) {
+    case 'login': U = v; tab = null; F = {}; ui = { filter: 'all', search: '', open: null, confirm: null }; top = true; break;
+    case 'logout': U = null; F = {}; top = true; break;
+    case 'reset': DB = seed(); save(); break;
+    case 'tab': tab = v; F = {}; ui.open = null; ui.confirm = null; top = true; break;
+    case 'ftool': Object.assign(F, { tool: v, job: 0, dup: null }); break;
+    case 'fjob': Object.assign(F, { job: +v, dup: null }); break;
+    case 'fdur': F.dur = +v; break;
+    case 'fdup': F.dup = v; break;
+    case 'send': submitRequest(); save(); F = {}; tab = 'reqs'; top = true; break;
+    case 'finc': F.inc = v; F.job = 1; break;
+    case 'fujob': F.job = +v; break;
+    case 'breakglass': {
+      const inc = INCIDENTS.find((x) => x.id === F.inc), t = TOOLS[inc.tool], j = t.jobs[F.job], me = P(U);
+      const rid = 'R-0' + DB.nextReq++, kid = 'K-0' + DB.nextKey++;
+      DB.keys.push({ id: kid, tool: t.name, usedBy: 'Break-glass for ' + inc.id, can: j.scope, level: j.level, creator: me.name, owner: me.name, team: me.team,
+        creatorLeft: false, purpose: inc.pri + ' ' + inc.id + ': ' + inc.title, created: TODAY_ISO, last: TODAY_ISO, critical: false, notes: '',
+        ends: addDays(TODAY_ISO, 1), endsTime: '12 hours after issue', status: 'active', breakglass: true, req: rid, handedFrom: null });
+      DB.requests.unshift({ id: rid, by: U, tool: inc.tool, job: F.job, asked: F.job, why: inc.pri + ' ' + inc.id + ': ' + inc.title, dur: 0, status: 'breakglass',
+        incident: inc.id, key: kid, when: now(), dupOf: null, dupWhy: '', log: [['Break-glass key ' + kid + ' issued', now()], ['Waiting for review by ' + P(t.admin).name, 'next work day, 11:00']] });
+      notify(U, `Break-glass key ${kid} issued for ${inc.id}. It ends by itself in 12 hours.`);
+      notify(t.admin, `Break-glass: ${me.name} issued ${kid} (${t.name}, ${j.label.toLowerCase()}) for ${inc.pri} ${inc.id}. Please review.`);
+      notify(me.manager, `FYI: ${me.name} used break-glass for ${inc.id} (${kid}).`);
+      notify('chandrakant', `Break-glass used: ${kid} (${t.name}) by ${me.name} for ${inc.pri} ${inc.id}.`);
+      save(); F = {}; tab = 'reqs'; top = true; break;
+    }
+    case 'mchange': { const r = req(), t = TOOLS[r.tool]; F = { mode: 'change', rid: v, job: t.jobs[r.job].tier === 'high' ? 1 : r.job, dur: r.dur }; break; }
+    case 'cjob': F.job = +v; break;
+    case 'cdur': F.dur = +v; break;
+    case 'cconfirm': decide(req(), 'change', { job: F.job, dur: F.dur }); save(); F = {}; break;
+    case 'approve': decide(req(), 'approve'); save(); F = {}; break;
+    case 'mdecline': F = { mode: 'decline', rid: v, reason: '' }; break;
+    case 'dconfirm': decide(req(), 'decline', { reason: F.reason.trim() }); save(); F = {}; break;
+    case 'cancelmode': F = {}; break;
+    case 'bgkeep': { const r = req(), kk = DB.keys.find((x) => x.id === r.key); kk.breakglass = false; kk.ends = addDays(TODAY_ISO, 90); kk.endsTime = null;
+      r.status = 'reviewed'; r.log.push(['Reviewed by ' + P(U).name + ': kept as a normal 90-day key', now()]);
+      notify(r.by, `${P(U).name} reviewed your break-glass key ${r.key}. It's now a normal key ending ${fmt(kk.ends)}.`); save(); break; }
+    case 'bgend': { const r = req(), kk = DB.keys.find((x) => x.id === r.key); kk.status = 'off'; kk.offBy = 'expiry'; kk.offWhy = 'break-glass ended after 12 hours';
+      r.status = 'reviewed'; r.log.push(['Reviewed by ' + P(U).name + ': left to end after 12 hours', now()]);
+      notify(r.by, `${P(U).name} reviewed break-glass key ${r.key}; it ends after 12 hours as planned.`); save(); break; }
+    case 'openkey': ui.open = v; ui.confirm = null; top = true; break;
+    case 'closekey': ui.open = null; ui.confirm = null; break;
+    case 'askoff': ui.open = v; ui.confirm = v; if (tab === 'urgent') tab = 'keys'; top = true; break;
+    case 'canceloff': ui.confirm = null; break;
+    case 'off': turnOff(key()); ui.confirm = null; save(); break;
+    case 'renew': { const kk = key(); kk.ends = addDays(kk.ends > TODAY_ISO ? kk.ends : TODAY_ISO, 90); save(); break; }
+    case 'keep': { const kk = key(); kk.handedFrom = null; kk.notes = (kk.notes ? kk.notes + '. ' : '') + 'Kept by ' + P(U).name + ' after handover'; save(); break; }
+    case 'filter': ui.filter = v; ui.open = null; break;
+    case 'offboard': { const n = offboard(v); save(); F = { done: `${P(v).name} is offboarded. ${n} key${n === 1 ? '' : 's'} moved to ${P(P(v).manager).name}, who has 14 days to keep or turn off each one.` }; break; }
+  }
+  render(top ? null : a);
+  if (top) window.scrollTo({ top: 0 });
+}
+
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) onAction(b.dataset.a); });
+document.addEventListener('input', (e) => {
+  const f = e.target.dataset.f; if (!f) return;
+  if (f === 'search') { ui.search = e.target.value; render('search'); return; }
+  F[f] = e.target.value;
+  if (f === 'why' || f === 'dupWhy') {
+    const j = TOOLS[F.tool].jobs[F.job], btn = $('sendBtn'), hint = $('sendHint');
+    if (btn) btn.disabled = !F.why.trim() || (j.dup && !F.dup);
+    if (hint) hint.textContent = j.dup && !F.dup ? 'Choose an option in the yellow box first.' : !F.why.trim() ? 'Fill in question 3 to send.' : '';
+  }
+  if (f === 'reason') { const b = $('declineBtn'); if (b) b.disabled = !F.reason.trim(); }
+});
+
+const start = (saved) => { if (saved && saved.U) { U = saved.U; tab = saved.tab; } render(); };
+window.claude?.hot?.snapshot?.(() => ({ U, tab }));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
