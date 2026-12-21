@@ -4,172 +4,157 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kestrel key requests</title>
-<meta name="claude:search" content="A working prototype of an API key request and approval app for a fictional company, with separate logins for requesters, managers, tool admins, security and IT. People request keys, approvers decide, security watches every key, and IT hands over keys when someone leaves. Clean black-and-white layout with large type.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<meta name="claude:search" content="A working prototype of an API key request and approval app for a fictional company, with separate logins for requesters, managers, tool admins, security and IT. People request keys, approvers decide, security watches every key, and IT hands over keys when someone leaves. Minimal light layout.">
 <style>
-:root{color-scheme:light dark;
---bg:light-dark(#f6f6f3,#151514);--surface:light-dark(#ffffff,#1f1f1d);--ink:light-dark(#141414,#f2f2ee);--muted:light-dark(#5d5d58,#a9a9a3);
---plane:light-dark(#efefea,#292926);--line:light-dark(#e3e3dd,#33332f);--line2:light-dark(#cfcfc8,#45453f);
---head:#141414;--head-ink:#f5f5f0;--head-muted:#a3a39c;--accent:#ffe600;
---ok-bg:light-dark(#e6f3e9,#1c2f22);--ok:light-dark(#1b5a30,#9dd9ad);
---wait-bg:light-dark(#fdf1db,#36290f);--wait:light-dark(#7a4300,#f2c77b);
---risk-bg:light-dark(#fce6e4,#3a1c1a);--risk:light-dark(#9a1f17,#f2a39c);
---shadow:0 1px 2px rgb(0 0 0/.04),0 4px 16px rgb(0 0 0/.04);--r:14px}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;
+--bg:#f7f7f5;--surface:#ffffff;--ink:#1c1c1a;--muted:#6f6f6a;--plane:#f0f0ec;--line:#e5e5e0;--line2:#d3d3cd;
+--ok:#2e6b45;--ok-bg:#ebf3ed;--wait:#8a5a00;--wait-bg:#f8f2e4;--risk:#a4291f;--risk-bg:#f9eae8;--r:10px}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
-.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1000px;margin:0 auto;padding:0 24px}
 
 /* header */
-header{background:var(--head);color:var(--head-ink);position:sticky;top:0;z-index:5}
-.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;min-height:68px;padding-block:10px}
-.brand{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:19px;letter-spacing:-.01em}
-.brand::before{content:"";width:28px;height:28px;border-radius:8px;background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23141414' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='15' r='4'/%3E%3Cpath d='M11 12l8-8M16 7l2 2M14 9l2 2'/%3E%3C/svg%3E") center/18px no-repeat}
-.me{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:14.5px;color:var(--head-muted)}
-.me b{color:var(--head-ink);font-weight:600}
-.me .av{width:34px;height:34px;font-size:13px}
-.me .btn.light{background:transparent;color:var(--head-ink);border-color:#3d3d39}
-.me .btn.light:hover{background:#262624;border-color:#55554f}
-nav{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
-nav button{position:relative;min-height:48px;padding:0 14px;background:none;border:0;color:var(--head-muted);font:inherit;font-size:15.5px;font-weight:600;cursor:pointer;border-radius:8px 8px 0 0;transition:color .15s}
-nav button:hover{color:var(--head-ink)}
-nav button[aria-current=page]{color:var(--head-ink)}
-nav button[aria-current=page]::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--accent)}
+header{background:var(--bg);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;min-height:60px}
+.brand{display:inline-flex;align-items:center;gap:10px;font-weight:650;font-size:16px;letter-spacing:-.01em}
+.brand::before{content:"";width:10px;height:10px;border-radius:2px;background:var(--ink)}
+.me{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--muted)}
+.me b{color:var(--ink);font-weight:600}
+.me .av{width:28px;height:28px;font-size:11px}
+nav{display:flex;flex-wrap:wrap;gap:2px;margin-bottom:-1px}
+nav button{position:relative;min-height:44px;padding:0 12px;background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);font:inherit;font-size:14.5px;font-weight:500;cursor:pointer}
+nav button:hover{color:var(--ink)}
+nav button[aria-current=page]{color:var(--ink);border-bottom-color:var(--ink)}
 
 /* type */
 main.wrap{padding-block:40px 72px}
-h1{font-size:clamp(32px,5vw,46px);line-height:1.05;letter-spacing:-.025em;margin:0 0 12px}
-h2{font-size:28px;line-height:1.15;letter-spacing:-.02em;margin:0 0 6px}
-h3{font-size:18px;line-height:1.3;letter-spacing:-.01em;margin:0 0 8px}
-p{margin:0 0 12px}
-.sub{color:var(--muted);max-width:64ch;margin:0 0 28px;font-size:17px}
-.hint{color:var(--muted);font-size:14.5px;margin:8px 0 0}
-.step{display:inline-block;color:var(--muted);font-size:13.5px;font-weight:600;margin:0 0 8px;padding:4px 10px;border-radius:999px;background:var(--plane)}
-details summary{color:var(--muted);font-size:14.5px;font-weight:600}
+h1{font-size:30px;line-height:1.15;letter-spacing:-.02em;font-weight:650;margin:0 0 8px}
+h2{font-size:22px;line-height:1.25;letter-spacing:-.015em;font-weight:650;margin:0 0 4px}
+h3{font-size:16px;line-height:1.35;font-weight:600;margin:0 0 6px}
+p{margin:0 0 10px}
+.sub{color:var(--muted);max-width:60ch;margin:0 0 24px}
+.hint{color:var(--muted);font-size:13.5px;margin:6px 0 0}
+.step{color:var(--muted);font-size:13px;margin:0 0 4px}
+details summary{color:var(--muted);font-size:13.5px}
 details summary:hover{color:var(--ink)}
 
 /* surfaces */
-.box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:22px;margin:0 0 20px;box-shadow:var(--shadow)}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:24px;margin:0 0 16px;box-shadow:var(--shadow)}
-.card .box{box-shadow:none;background:var(--plane);border-color:transparent}
-.warn{background:var(--wait-bg);border:1px solid light-dark(#f3d9a8,#5a4318);border-radius:var(--r);padding:20px 22px;margin:0 0 20px}
-.warn h3{color:var(--wait)}
-.next{background:var(--surface);border:2px solid var(--ink);border-radius:var(--r);padding:20px 22px;margin:0 0 32px;box-shadow:var(--shadow)}
-.next p{margin:0 0 6px}
-.why{border-top:1px solid var(--line);margin-top:40px;padding-top:24px;color:var(--muted);max-width:72ch}
-.why h3{color:var(--ink)}
+.box,.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin:0 0 14px}
+.card .box{background:var(--plane);border-color:transparent}
+.warn{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--wait);border-radius:var(--r);padding:16px 20px;margin:0 0 16px}
+.warn .card{border-color:var(--line)}
+.next{background:var(--plane);border-radius:var(--r);padding:16px 20px;margin:0 0 28px}
+.next p{margin:0 0 4px}
+.why{border-top:1px solid var(--line);margin-top:32px;padding-top:20px;color:var(--muted)}
 
 /* login */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
-.who{display:flex;gap:12px;align-items:flex-start;width:100%;min-height:48px;padding:16px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer;box-shadow:var(--shadow);transition:border-color .15s,transform .15s,box-shadow .15s}
-.who:hover{border-color:var(--ink);transform:translateY(-1px);box-shadow:0 6px 20px rgb(0 0 0/.08)}
-.who div{display:flex;flex-direction:column;gap:2px}
-.who b{font-weight:700}
-.who span:not(.av){color:var(--muted);font-size:14px;line-height:1.45}
-.who:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
-.av{flex:none;display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;font-weight:700;font-size:14px;letter-spacing:.02em;background:var(--plane);color:var(--ink)}
-.av.requester{background:#fff4a3;color:#3d3500}.av.manager{background:#dbe9ff;color:#173a73}.av.admin{background:#e2f1e5;color:#1b5a30}.av.security{background:#fde1de;color:#8a1d15}.av.it{background:#ece4fb;color:#43207a}
-.role-h{display:flex;align-items:center;gap:10px;margin:36px 0 12px;font-size:13.5px;font-weight:700;color:var(--muted);text-transform:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.who{display:flex;gap:12px;align-items:center;width:100%;min-height:48px;padding:14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:border-color .15s}
+.who:hover{border-color:var(--ink)}
+.who div{display:flex;flex-direction:column}
+.who b{font-weight:600}
+.who span:not(.av){color:var(--muted);font-size:13.5px;line-height:1.4}
+.who:disabled{opacity:.45;cursor:not-allowed}
+.av{flex:none;display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;font-weight:600;font-size:12.5px;background:var(--plane);color:var(--ink)}
+.role-h{margin:32px 0 10px;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 
 /* forms */
-.q{margin:0 0 30px}
-.q>label,.q>.lab{display:block;font-weight:700;font-size:18px;margin:0 0 4px;letter-spacing:-.01em}
-.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.opt{position:relative;min-height:48px;padding:11px 16px;border:1.5px solid var(--line2);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:15.5px;font-weight:600;cursor:pointer;text-align:left;transition:border-color .15s,background .15s}
+.q{margin:0 0 28px}
+.q>label,.q>.lab{display:block;font-weight:600;margin:0 0 2px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.opt{position:relative;min-height:44px;padding:10px 14px;border:1px solid var(--line2);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:14.5px;font-weight:500;cursor:pointer;text-align:left;transition:border-color .15s}
 .opt:hover{border-color:var(--ink)}
-.opt small{display:block;font-weight:400;color:var(--muted);font-size:14px;margin-top:2px}
-.opt[aria-pressed=true]{border-color:var(--ink);background:light-dark(#fffbd6,#2e2b12);box-shadow:inset 0 0 0 1px var(--ink)}
-.col .opt[aria-pressed=true]{padding-right:44px}
-.col .opt[aria-pressed=true]::after{content:"";position:absolute;right:16px;top:16px;width:18px;height:18px;border-radius:50%;background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center/11px no-repeat}
+.opt small{display:block;font-weight:400;color:var(--muted);font-size:13px;margin-top:2px}
+.opt[aria-pressed=true]{border-color:var(--ink);background:var(--plane);box-shadow:inset 0 0 0 1px var(--ink)}
+.col .opt[aria-pressed=true]{padding-right:42px}
+.col .opt[aria-pressed=true]::after{content:"";position:absolute;right:14px;top:14px;width:16px;height:16px;border-radius:50%;background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center/10px no-repeat}
 .opt:disabled{opacity:.45;cursor:not-allowed}
 .col{flex-direction:column}.col .opt{width:100%}
-textarea,input[type=text],input[type=search],select{width:100%;font:inherit;font-size:16px;padding:13px 14px;border:1.5px solid var(--line2);border-radius:12px;background:var(--surface);color:var(--ink);margin-top:10px;transition:border-color .15s}
-textarea:hover,input:hover{border-color:var(--muted)}
-textarea:focus,input:focus{border-color:var(--ink);outline:none;box-shadow:0 0 0 4px light-dark(rgb(20 20 20/.08),rgb(255 255 255/.1))}
+textarea,input[type=text],input[type=search],select{width:100%;font:inherit;font-size:15px;padding:11px 12px;border:1px solid var(--line2);border-radius:8px;background:var(--surface);color:var(--ink);margin-top:8px}
+textarea:focus,input:focus{border-color:var(--ink);outline:none}
 input[readonly]{background:var(--plane);color:var(--muted)}
-:focus-visible{outline:3px solid #2563eb;outline-offset:3px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 
 /* buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border:1.5px solid var(--ink);border-radius:12px;background:var(--ink);color:var(--bg);font:inherit;font-size:15.5px;font-weight:700;cursor:pointer;text-decoration:none;transition:transform .1s,background .15s,border-color .15s}
-.btn:hover{background:light-dark(#2c2c2a,#dcdcd6)}
-.btn:active{transform:translateY(1px)}
-.btn.light{background:var(--surface);color:var(--ink);border-color:var(--line2)}
-.btn.light:hover{border-color:var(--ink);background:var(--surface)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 18px;border:1px solid var(--ink);border-radius:8px;background:var(--ink);color:#fff;font:inherit;font-size:14.5px;font-weight:600;cursor:pointer;transition:opacity .15s,border-color .15s}
+.btn:hover{opacity:.88}
+.btn.light{background:transparent;color:var(--ink);border-color:var(--line2)}
+.btn.light:hover{opacity:1;border-color:var(--ink)}
 .btn.red{background:var(--risk);border-color:var(--risk);color:#fff}
-.btn.small{min-height:40px;padding:0 14px;font-size:14.5px;border-radius:10px}
-.btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn.small{min-height:34px;padding:0 12px;font-size:13.5px}
+.btn:disabled{opacity:.3;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 
 /* tags */
-.tag{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 8px;border-radius:999px;font-weight:600;font-size:13px;white-space:nowrap;line-height:1.5}
-.tag::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border-radius:999px;font-weight:500;font-size:12.5px;white-space:nowrap;line-height:1.6}
+.tag::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}
 .ok{background:var(--ok-bg);color:var(--ok)}.wait{background:var(--wait-bg);color:var(--wait)}.risk{background:var(--risk-bg);color:var(--risk)}.plain{background:var(--plane);color:var(--muted)}
-.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px 28px;margin:18px 0}
-.facts dt{color:var(--muted);font-size:13px;font-weight:600;margin-bottom:2px}.facts dd{margin:0;font-weight:600;line-height:1.45}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 24px;margin:16px 0}
+.facts dt{color:var(--muted);font-size:12.5px;margin-bottom:1px}.facts dd{margin:0;font-weight:500;line-height:1.45}
 
 /* stats */
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:0 0 28px}
-.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;font:inherit;color:var(--ink);text-align:left;cursor:pointer;box-shadow:var(--shadow);transition:border-color .15s,transform .15s}
-.stat:hover{border-color:var(--ink);transform:translateY(-1px)}
-.stat b{display:block;font-size:38px;line-height:1;letter-spacing:-.03em;margin-bottom:8px}
-.stat span{color:var(--muted);font-size:14.5px;line-height:1.4}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:0 0 24px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;font:inherit;color:var(--ink);text-align:left;cursor:pointer;transition:border-color .15s}
+.stat:hover{border-color:var(--ink)}
+div.stat{cursor:default}div.stat:hover{border-color:var(--line)}
+.stat b{display:block;font-size:28px;font-weight:650;line-height:1;letter-spacing:-.02em;margin-bottom:6px}
+.stat span{color:var(--muted);font-size:13.5px;line-height:1.4}
 
 /* table */
-.scroll{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
-table{width:100%;border-collapse:collapse;font-size:14.5px}
-th,td{text-align:left;padding:13px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+.scroll{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
 tbody tr:last-child td{border-bottom:0}
-tbody tr{transition:background .12s}
-tbody tr:hover{background:light-dark(#fafaf7,#252523)}
-th{font-size:12.5px;color:var(--muted);font-weight:700;background:var(--plane);white-space:nowrap}
+tbody tr:hover{background:#fafaf8}
+th{font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap}
 td .tag{margin:0 4px 4px 0}
-.link{background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px;cursor:pointer;min-height:24px;white-space:nowrap}
+.link{background:none;border:0;padding:0;font:inherit;font-weight:600;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px;cursor:pointer;min-height:24px;white-space:nowrap}
 .link:hover{text-decoration-color:var(--ink)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
 .chips .opt{border-radius:999px}
 
 /* lists */
 .list{list-style:none;margin:0;padding:0}
-.list li{padding:14px 0;border-bottom:1px solid var(--line)}
+.list li{padding:12px 0;border-bottom:1px solid var(--line)}
 .list li:last-child{border-bottom:0}
-.list li span{color:var(--muted);font-size:13.5px}
-main > .list{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:4px 22px;box-shadow:var(--shadow)}
-.badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--accent);color:#141414;font-size:12px;font-weight:700;margin-left:8px}
-code{background:var(--plane);padding:2px 7px;border-radius:6px;font-size:14px}
-ol{line-height:1.8}
+.list li span{color:var(--muted);font-size:13px}
+main > .list{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:2px 20px}
+.badge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--ink);color:#fff;font-size:11px;font-weight:600;margin-left:6px}
+code{background:var(--plane);padding:1px 6px;border-radius:4px;font-size:13.5px}
+ol{line-height:1.9;margin:0;padding-left:20px}
 
-footer{border-top:1px solid var(--line);color:var(--muted);font-size:13.5px;padding:24px 0 44px}
-@media(max-width:600px){.hide-sm{display:none}.wrap{padding:0 16px}h2{font-size:24px}.card{padding:18px}.me .who-txt{display:none}}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding:20px 0 40px}
+@media(max-width:600px){.hide-sm{display:none}.wrap{padding:0 16px}.card,.box{padding:16px}.me .who-txt{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header><div class="wrap" id="hdr"></div></header>
 <main class="wrap" id="app" aria-live="polite"></main>
-<footer><div class="wrap">Sample data from my mock tables (38 existing keys, 4 new requests). All people and keys are made up. Today in the story is 15 December 2026. Changes are saved in this browser only.</div></footer>
+<footer><div class="wrap">Mock data: 38 keys, 4 requests, all made up. Story date: 15 Dec 2026. Saved in this browser only.</div></footer>
 
 <script>
 {
 /* ================= DATA ================= */
 const TODAY_ISO = '2026-12-15';
 const PEOPLE = [
-  { id: 'gaurav', name: 'Gaurav Goswami', role: 'requester', team: 'Product Analytics', manager: 'gargi', line: 'Analyst. Needs a read-only CRM key for a dashboard (R-01).' },
-  { id: 'kushal', name: 'Kushal Bhat', role: 'requester', team: 'Frontend', manager: 'sameer', line: 'Engineer. Asked for GitHub org admin (R-02).' },
-  { id: 'snighdha', name: 'Snighdha Das', role: 'requester', team: 'Customer Success Ops', manager: 'devansh', line: 'Wants Zendesk data, which K-007 already has (R-03).' },
-  { id: 'aditya', name: 'Aditya Kulkarni', role: 'requester', team: 'Payments', manager: 'vipin', onCall: true, line: 'On call tonight. Can use break-glass (R-04).' },
-  { id: 'gargi', name: 'Gargi Bose', role: 'manager', team: 'Product Analytics', line: "Gaurav's manager. Gets FYIs, not approval tasks." },
-  { id: 'sameer', name: 'Sameer Ali', role: 'manager', team: 'Frontend', line: "Kushal's manager." },
-  { id: 'devansh', name: 'Devansh Gupta', role: 'manager', team: 'Customer Success Ops', line: "Snighdha's manager." },
-  { id: 'vipin', name: 'Vipin Nair', role: 'manager', team: 'Payments', line: "Aditya's manager." },
-  { id: 'keshav', name: 'Keshav Pillai', role: 'admin', tool: 'gh', team: 'DevEx', line: 'GitHub admin. Decides GitHub requests.' },
-  { id: 'kishore', name: 'Kishore Reddy', role: 'admin', tool: 'gh', team: 'DevEx', line: "Backup GitHub admin. Gets requests Keshav can't decide in time, or his own." },
-  { id: 'neha', name: 'Neha Kapoor', role: 'admin', tool: 'sf', team: 'RevOps', line: 'Salesforce (CRM) admin.' },
-  { id: 'prakash', name: 'Prakash Hegde', role: 'admin', tool: 'st', team: 'Payments', line: 'Stripe admin. Reviews break-glass keys.' },
-  { id: 'shahid', name: 'Shahid Khan', role: 'admin', tool: 'zd', team: 'Support', line: 'Zendesk admin.' },
-  { id: 'teja', name: 'Teja Murthy', role: 'admin', tool: 'sl', team: 'IT', line: 'Slack admin.' },
-  { id: 'rishabh', name: 'Rishabh Jain', role: 'admin', tool: 'sn', team: 'Data', line: 'Snowflake admin.' },
-  { id: 'chandrakant', name: 'Chandrakant Patil', role: 'security', team: 'Security', line: 'Security team. Sees every key, signs off high risk.' },
-  { id: 'anil', name: 'Anil Desai', role: 'it', tool: 'ot', team: 'IT', line: 'IT. Runs offboarding and decides requests for tools not in the list.' }
+  { id: 'gaurav', name: 'Gaurav Goswami', role: 'requester', team: 'Product Analytics', manager: 'gargi', line: 'Analyst · R-01, read-only CRM' },
+  { id: 'kushal', name: 'Kushal Bhat', role: 'requester', team: 'Frontend', manager: 'sameer', line: 'Engineer · R-02, GitHub admin' },
+  { id: 'snighdha', name: 'Snighdha Das', role: 'requester', team: 'Customer Success Ops', manager: 'devansh', line: 'CS Ops · R-03, Zendesk data' },
+  { id: 'aditya', name: 'Aditya Kulkarni', role: 'requester', team: 'Payments', manager: 'vipin', onCall: true, line: 'On call · R-04, break-glass' },
+  { id: 'gargi', name: 'Gargi Bose', role: 'manager', team: 'Product Analytics', line: "Gaurav's manager" },
+  { id: 'sameer', name: 'Sameer Ali', role: 'manager', team: 'Frontend', line: "Kushal's manager" },
+  { id: 'devansh', name: 'Devansh Gupta', role: 'manager', team: 'Customer Success Ops', line: "Snighdha's manager" },
+  { id: 'vipin', name: 'Vipin Nair', role: 'manager', team: 'Payments', line: "Aditya's manager" },
+  { id: 'keshav', name: 'Keshav Pillai', role: 'admin', tool: 'gh', team: 'DevEx', line: 'GitHub admin' },
+  { id: 'kishore', name: 'Kishore Reddy', role: 'admin', tool: 'gh', team: 'DevEx', line: 'Backup GitHub admin' },
+  { id: 'neha', name: 'Neha Kapoor', role: 'admin', tool: 'sf', team: 'RevOps', line: 'Salesforce admin' },
+  { id: 'prakash', name: 'Prakash Hegde', role: 'admin', tool: 'st', team: 'Payments', line: 'Stripe admin' },
+  { id: 'shahid', name: 'Shahid Khan', role: 'admin', tool: 'zd', team: 'Support', line: 'Zendesk admin' },
+  { id: 'teja', name: 'Teja Murthy', role: 'admin', tool: 'sl', team: 'IT', line: 'Slack admin' },
+  { id: 'rishabh', name: 'Rishabh Jain', role: 'admin', tool: 'sn', team: 'Data', line: 'Snowflake admin' },
+  { id: 'chandrakant', name: 'Chandrakant Patil', role: 'security', team: 'Security', line: 'Security' },
+  { id: 'anil', name: 'Anil Desai', role: 'it', tool: 'ot', team: 'IT', line: 'IT · offboarding, other tools' }
 ];
 const ROLE_NAMES = { requester: 'Requesters (engineers and analysts)', manager: 'Managers', admin: 'Tool admins', security: 'Security team', it: 'IT' };
 const ROLE_SHORT = { requester: 'Requester', manager: 'Manager', admin: 'Tool admin', security: 'Security', it: 'IT' };
@@ -307,6 +292,7 @@ const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, 
 const addDays = (s, n) => { const d = dt(s); d.setDate(d.getDate() + n); return iso(d); };
 const fmt = (s) => dt(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 const daysSince = (s) => Math.round((dt(TODAY_ISO) - dt(s)) / 864e5);
+const ago = (s) => { const n = daysSince(s); return n === 0 ? 'today' : n === 1 ? 'yesterday' : n + ' days ago'; };
 const now = () => { const d = new Date(); return '15 Dec, ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
 const notify = (to, text) => DB.notes.unshift({ to, text, when: now() });
 const unread = (id) => DB.notes.filter((n) => n.to === id).length - (DB.seen[id] || 0);
@@ -491,7 +477,7 @@ function requestCard(r, actions) {
     ${r.reason ? `<p><b>Reason given:</b> ${esc(r.reason)}</p>` : ''}
     <details><summary style="cursor:pointer;min-height:32px">History (${r.log.length} steps)</summary><ul class="list">${r.log.map((l) => `<li>${esc(l[0])} <span>· ${esc(l[1])}</span></li>`).join('')}</ul></details>
     ${actions || ''}
-    ${r.status === 'admin' && !actions && (U === r.by || P(U).role === 'security') ? `<div class="row" style="margin-top:12px"><button class="btn light small" data-a="escalate:${r.id}">Demo: pretend the target time has passed</button></div><p class="hint">Requests never get stuck: they move to the backup admin, then to Security.</p>` : ''}
+    ${r.status === 'admin' && !actions && (U === r.by || P(U).role === 'security') ? `<div class="row" style="margin-top:12px"><button class="btn light small" data-a="escalate:${r.id}">Demo: target time passed</button></div><p class="hint">Moves to the backup admin, then Security.</p>` : ''}
   </div>`;
 }
 
@@ -503,7 +489,7 @@ function keyTable(keys) {
       <td><button class="link" data-a="openkey:${esc(k.id)}">${esc(k.id)}</button></td>
       <td>${esc(k.tool)}</td><td>${esc(k.can)}</td>
       <td>${k.ownerTeam ? esc(k.ownerTeam) + `<br><small class="hint">Contact: ${k.owner ? esc(k.owner) : 'needs one'}</small>` : '<b style="color:var(--risk)">Nobody</b>'}</td>
-      <td class="hide-sm">${daysSince(k.last) === 0 ? 'Today' : daysSince(k.last) + ' days ago'}</td>
+      <td class="hide-sm">${ago(k.last).replace(/^./, (c) => c.toUpperCase())}</td>
       <td>${k.ends ? fmt(k.ends) + (k.endsTime ? ', ' + esc(k.endsTime) : '') : '—'}</td>
       <td>${flags(k).join('')}</td></tr>`).join('')}</tbody></table></div>`;
 }
@@ -523,7 +509,7 @@ function keyDetail(k) {
       <div><dt>Owning team</dt><dd>${esc(k.ownerTeam || 'Nobody')}</dd></div>
       <div><dt>Contact</dt><dd>${esc(k.owner || (k.ownerTeam ? 'Needs a new contact' : 'Nobody'))}${k.handedFrom ? ' (was ' + esc(k.handedFrom) + ', who left)' : ''}</dd></div>
       <div><dt>Created by</dt><dd>${esc(k.creator)}${k.creatorLeft ? ' (has left Kestrel)' : ''} · ${fmt(k.created)}</dd></div>
-      <div><dt>Last used</dt><dd>${fmt(k.last)} (${daysSince(k.last)} days ago)</dd></div>
+      <div><dt>Last used</dt><dd>${fmt(k.last)} (${ago(k.last)})</dd></div>
       <div><dt>Ends</dt><dd>${k.ends ? fmt(k.ends) + (k.endsTime ? ', ' + esc(k.endsTime) : '') : 'Never (made before this process)'}</dd></div>
       <div><dt>Something depends on it?</dt><dd>${k.critical ? 'Yes (critical)' : 'No'}</dd></div>
       <div><dt>At the end date</dt><dd>${k.breakglass ? 'Ends by itself after 12 hours unless the tool admin keeps it.' : k.critical ? 'Never turned off automatically. If nobody renews it, it escalates to the team, then the manager, then Security.' : k.ends ? 'Turned off automatically, after reminders 14 and 3 days before.' : 'No end date yet (made before this process).'}</dd></div>
@@ -540,7 +526,7 @@ function keyDetail(k) {
 function inbox() {
   const mine = DB.notes.filter((n) => n.to === U);
   DB.seen[U] = mine.length; save();
-  return `<h2>Inbox</h2><p class="sub">In the real product these arrive as Slack messages.</p>
+  return `<h2>Inbox</h2><p class="sub">Sent to Slack in production.</p>
     ${mine.length ? `<ul class="list">${mine.map((n) => `<li>${esc(n.text)}<br><span>${esc(n.when)}</span></li>`).join('')}</ul>` : '<p class="box">Nothing yet.</p>'}`;
 }
 
@@ -549,21 +535,21 @@ function loginView() {
   const groups = Object.keys(ROLE_NAMES).map((role) => `<h3 class="role-h">${ROLE_NAMES[role]}</h3>
     <div class="grid">${PEOPLE.filter((p) => p.role === role).map((p) => `<button class="who" data-a="login:${p.id}" ${isLeft(p.id) ? 'disabled' : ''}>
       ${avatar(p)}<div><b>${esc(p.name)}</b><span>${isLeft(p.id) ? 'Has left Kestrel' : esc(p.line)}</span></div></button>`).join('')}</div>`).join('');
-  return `<h1>Kestrel key requests</h1>
-    <p class="sub">A working prototype built on my mock data: 38 existing keys and the 4 new requests. Pick who you want to be. Each person sees what their role needs, and what one person does shows up for the others.</p>
-    <div class="box"><h3>Try this order</h3>
+  return `<h1>Kestrel Keys</h1>
+    <p class="sub">Request, approve and turn off API keys. Sign in as anyone; actions show up for everyone.</p>
+    <div class="box"><h3>Suggested walkthrough</h3>
       <ol style="margin:0;padding-left:20px">
-        <li><b>Gaurav</b>: ask for read-only Salesforce. It's approved in seconds.</li>
-        <li><b>Keshav</b>: decide Kushal's GitHub admin request. Try "Approve with changes".</li>
-        <li><b>Snighdha</b>: ask for Zendesk tickets. The app points her to K-007.</li>
-        <li><b>Aditya</b>: issue a break-glass key; then <b>Prakash</b> reviews it.</li>
-        <li><b>Chandrakant</b>: see every key, filter the risky ones, sign off high-risk requests.</li>
-        <li><b>Anil</b>: offboard someone; their team keeps the keys and the manager names a new contact.</li>
-        <li><b>Kushal</b>: claim the GitHub token the nightly scan found. <b>Keshav</b>: ask for your own GitHub key; Kishore decides it.</li>
+        <li><b>Gaurav</b> asks for read-only Salesforce: approved instantly</li>
+        <li><b>Keshav</b> approves Kushal's request with changes</li>
+        <li><b>Snighdha</b> asks for Zendesk data: pointed to K-007</li>
+        <li><b>Aditya</b> issues a break-glass key; <b>Prakash</b> reviews it</li>
+        <li><b>Chandrakant</b> reviews every key and signs off</li>
+        <li><b>Anil</b> offboards someone; the manager names a new contact</li>
+        <li><b>Kushal</b> claims a key the nightly scan found</li>
       </ol></div>
     ${groups}
-    <p class="hint" style="margin-top:24px">Demo login, no passwords. At Kestrel this would be the company's single sign-on.</p>
-    <button class="btn light" data-a="reset" style="margin-top:16px">Reset all data to the start</button>`;
+    <p class="hint" style="margin-top:24px">Demo sign-in. Production would use single sign-on.</p>
+    <button class="btn light" data-a="reset" style="margin-top:16px">Reset demo data</button>`;
 }
 
 /* ================= REQUESTER ================= */
@@ -579,19 +565,19 @@ function newForm() {
   const own = dec !== t.admin ? " You can't decide your own request." : '';
   const who = reuse ? `${dupKey.owner || 'The owning team'}, who owns ${j.dup}, is asked to share it.`
     : tier === 'low' ? `Approved automatically.${me.manager ? ` Your manager, ${P(me.manager).name}, gets an FYI.` : ''}`
-    : tier === 'med' ? `${decName} decides.${own}${overLimit ? ' (You have had 5 low-risk keys this month, so a person checks this one.)' : ''}`
+    : tier === 'med' ? `${decName} decides.${own}${overLimit ? ' (5 low-risk keys this month, so a person checks this one.)' : ''}`
     : `${decName} and Security (Chandrakant Patil) both decide.${own}`;
   const noWhy = !F.why.trim();
-  return `<p class="step">5 questions, about 1 minute. Name, team and manager come from HR.</p>
+  return `<p class="step">5 questions · about 1 minute</p>
     <h2>Ask for a key</h2>
     <div class="q" style="margin-top:20px"><span class="lab">1. Which tool?</span>
       <div class="opts">${Object.keys(TOOLS).map((k) => `<button class="opt" aria-pressed="${F.tool === k}" data-a="ftool:${k}">${esc(TOOLS[k].name)}</button>`).join('')}</div></div>
     <div class="q"><span class="lab">2. What does it need to do?</span>
       <div class="opts col">${t.jobs.map((x, i) => `<button class="opt" aria-pressed="${F.job === i}" data-a="fjob:${i}">${esc(x.label)}<small>Access given: ${esc(x.scope)}</small></button>`).join('')}</div>
-      <p class="hint">Each job gives the smallest access that does it.</p>
-      ${t.other ? `<label for="otherName" style="display:block;margin-top:14px;font-weight:700">Which tool?</label><input type="text" id="otherName" data-f="otherName" value="${esc(F.otherName || '')}" placeholder="e.g. OpenWeather API"><p class="hint">Tools not in the list are medium risk and IT decides.</p>` : ''}</div>
+      <p class="hint">Each job gets the smallest access needed.</p>
+      ${t.other ? `<label for="otherName" style="display:block;margin-top:14px;font-weight:700">Which tool?</label><input type="text" id="otherName" data-f="otherName" value="${esc(F.otherName || '')}" placeholder="e.g. OpenWeather API"><p class="hint">Unlisted tools are medium risk; IT decides.</p>` : ''}</div>
     ${dupKey ? `<div class="warn"><h3>A key that does this already exists</h3>
-      <p><b>${esc(dupKey.id)}</b> (${esc(dupKey.usedBy)}): ${esc(dupKey.purpose || dupKey.can)}. Owner: <b>${esc(dupKey.owner || 'nobody')}</b>. Last used ${daysSince(dupKey.last) === 0 ? 'today' : daysSince(dupKey.last) + ' days ago'}.</p>
+      <p><b>${esc(dupKey.id)}</b> (${esc(dupKey.usedBy)}): ${esc(dupKey.purpose || dupKey.can)}. Owner: <b>${esc(dupKey.owner || 'nobody')}</b>. Last used ${ago(dupKey.last)}.</p>
       <div class="opts"><button class="opt" aria-pressed="${F.dup === 'reuse'}" data-a="fdup:reuse">Use the existing key's data</button><button class="opt" aria-pressed="${F.dup === 'new'}" data-a="fdup:new">I still need a new key</button></div>
       ${F.dup === 'new' ? `<label for="dupWhy" style="display:block;margin-top:14px;font-weight:700">Why doesn't ${esc(dupKey.id)} work for you?</label><textarea id="dupWhy" rows="2" data-f="dupWhy">${esc(F.dupWhy)}</textarea>` : ''}
     </div>` : ''}
@@ -599,22 +585,22 @@ function newForm() {
       <p><b>Who decides:</b> ${esc(who)}</p><p style="margin:0"><b>How long:</b> ${reuse ? 'Usually the same day' : TIERS[tier].eta}</p></div>
     <div class="q"><label for="why">3. Why do you need it?</label>
       <textarea id="why" rows="2" data-f="why" placeholder="e.g. Pipeline-by-region dashboard in Looker for sales leadership">${esc(F.why)}</textarea>
-      <p class="hint">One line. Anyone who finds this key later will see it.</p></div>
+      <p class="hint">One line, shown on the key.</p></div>
     <div class="q"><span class="lab">4. For how long?</span>
       <div class="opts">${[30, 90, 180].map((d) => `<button class="opt" aria-pressed="${F.dur === d}" data-a="fdur:${d}">${d} days</button>`).join('')}</div>
-      <p class="hint">Ends on ${fmt(addDays(TODAY_ISO, F.dur))}. You can renew in one click if it's still in use.</p></div>
+      <p class="hint">Ends ${fmt(addDays(TODAY_ISO, F.dur))}. Renew in one click.</p></div>
     <div class="q"><label for="team">5. Owning team</label><input type="text" id="team" value="${esc(me.team)}" readonly>
-      <p class="hint">Your team owns the key and you're its contact. If you leave Kestrel, your team names a new contact; the key never belongs to nobody.</p></div>
+      <p class="hint">Your team owns the key; you're the contact.</p></div>
     <div class="row"><button class="btn" id="sendBtn" data-a="send" ${noWhy || (j.dup && !F.dup) ? 'disabled' : ''}>${reuse ? 'Ask for access to the existing data' : 'Send request'}</button></div>
-    <p class="hint" id="sendHint">${j.dup && !F.dup ? 'Choose an option in the yellow box first.' : noWhy ? 'Fill in question 3 to send.' : ''}</p>`;
+    <p class="hint" id="sendHint">${j.dup && !F.dup ? 'Choose an option above first.' : noWhy ? 'Fill in question 3 to send.' : ''}</p>`;
 }
 
 function scanBox() {
   const mine = DB.unreg.filter((u) => u.creator === U && u.status === 'open');
   if (!mine.length) return '';
-  return `<div class="warn" style="margin-bottom:24px"><h3>The nightly scan found ${mine.length === 1 ? 'a key' : mine.length + ' keys'} you made outside this process</h3>
-    <p>Keep using ${mine.length === 1 ? 'it' : 'them'}: just claim ${mine.length === 1 ? 'it' : 'each one'}, so someone knows what it does, who owns it and when it ends.</p>
-    ${mine.map((u) => F.claim === u.id ? claimForm(u) : `<div class="card"><div class="row" style="justify-content:space-between"><div><b>${esc(u.id)} · ${esc(u.tool)}</b><br><span class="hint">${esc(u.can)} · made ${fmt(u.created)} · last used ${daysSince(u.last) === 0 ? 'today' : daysSince(u.last) + ' days ago'}</span></div>
+  return `<div class="warn" style="margin-bottom:24px"><h3>Unregistered ${mine.length === 1 ? 'key' : 'keys'} found by the nightly scan</h3>
+    <p class="hint" style="margin:0 0 12px">Claim to keep using ${mine.length === 1 ? 'it' : 'them'}.</p>
+    ${mine.map((u) => F.claim === u.id ? claimForm(u) : `<div class="card"><div class="row" style="justify-content:space-between"><div><b>${esc(u.id)} · ${esc(u.tool)}</b><br><span class="hint">${esc(u.can)} · made ${fmt(u.created)} · last used ${ago(u.last)}</span></div>
       <div class="row"><button class="btn" data-a="claimstart:${u.id}">Claim it</button><button class="btn light" data-a="unregoff:${u.id}" style="color:var(--risk)">Turn it off</button></div></div></div>`).join('')}</div>`;
 }
 function claimForm(u) {
@@ -624,11 +610,11 @@ function claimForm(u) {
     <div class="q"><label for="claimWhy">What is it for?</label><textarea id="claimWhy" rows="2" data-f="claimWhy">${esc(F.claimWhy || '')}</textarea></div>
     <div class="q"><span class="lab">Does anything important stop working without it?</span>
       <div class="opts"><button class="opt" aria-pressed="${F.crit === 'no'}" data-a="fcrit:no">No</button><button class="opt" aria-pressed="${F.crit === 'yes'}" data-a="fcrit:yes">Yes, it's critical</button></div>
-      ${F.crit === 'yes' ? '<p class="hint">Critical keys can last up to a year and are never turned off automatically: if nobody renews, it escalates instead.</p>' : ''}</div>
+      ${F.crit === 'yes' ? '<p class="hint">Up to 1 year. Never turned off automatically; escalates instead.</p>' : ''}</div>
     <div class="q"><span class="lab">For how long?</span>
       <div class="opts">${durs.map((d) => `<button class="opt" aria-pressed="${F.dur === d}" data-a="fdur:${d}">${d} days</button>`).join('')}</div>
-      ${u.personal ? '<p class="hint">Personal tokens last 90 days at most.</p>' : ''}</div>
-    <p class="hint">Owning team: ${esc(P(U).team)}. You're the contact.</p>
+      ${u.personal ? '<p class="hint">Personal tokens: 90 days max.</p>' : ''}</div>
+    <p class="hint">Owner: ${esc(P(U).team)}. You're the contact.</p>
     <div class="row"><button class="btn" id="claimBtn" data-a="claim:${u.id}" ${(F.claimWhy || '').trim() && F.crit ? '' : 'disabled'}>Claim and register</button><button class="btn light" data-a="cancelmode">Cancel</button></div></div>`;
 }
 
@@ -636,14 +622,13 @@ function urgentForm() {
   if (!F.inc) F = { inc: 'INC-2291', job: 1 };
   const inc = INCIDENTS.find((i) => i.id === F.inc), t = TOOLS[inc.tool], ok = ['P1', 'P2'].includes(inc.pri);
   const k029 = DB.keys.find((k) => k.id === 'K-029' && k.status === 'active' && k.owner === P(U).name);
-  return `<p class="step">You're on call tonight</p><h2>Urgent key (break-glass)</h2>
-    <p class="sub">For a P1 or P2 incident only. You get the key at once, it ends by itself after 12 hours, and the tool admin, your manager and Security are told straight away.</p>
+  return `<p class="step">On call</p><h2>Urgent key</h2>
+    <p class="sub">P1/P2 incidents only. Issued instantly, ends after 12 hours. Admin, manager and Security are notified.</p>
     <div class="q"><span class="lab">Which incident?</span><div class="opts col">${INCIDENTS.map((i) => `<button class="opt" aria-pressed="${F.inc === i.id}" data-a="finc:${i.id}">${esc(i.id)} · ${esc(i.pri)}<small>${esc(i.title)}</small></button>`).join('')}</div></div>
     ${ok ? `<div class="q"><span class="lab">What does the fix need? (${esc(t.name)})</span><div class="opts col">${t.jobs.map((x, i) => `<button class="opt" aria-pressed="${F.job === i}" data-a="fujob:${i}">${esc(x.label)}<small>${esc(x.scope)}</small></button>`).join('')}</div></div>
       <button class="btn" data-a="breakglass">Issue key now (ends in 12 hours)</button>`
-    : `<div class="warn"><b>Break-glass is only for P1 and P2 incidents.</b> For ${esc(inc.pri)}, use a normal request: medium-risk requests are decided within 4 work hours.</div>`}
-    ${k029 ? `<div class="warn" style="margin-top:24px"><h3>While you're here: you still own K-029</h3><p>A full live-mode Stripe key made to test refunds in September 2025, unused since.</p><button class="btn" data-a="askoff:K-029">Review K-029</button></div>` : ''}
-    <div class="why"><h3>Why break-glass</h3><p>An approver woken at 2 AM adds 30+ minutes and still says yes without a real review. Instead: only on-call people with a P1 or P2 can use it, keys end by themselves, and everyone sees it. Warning sign: break-glass used for more than 5% of requests.</p></div>`;
+    : `<div class="warn"><b>P1 and P2 only.</b> For ${esc(inc.pri)}, send a normal request.</div>`}
+    ${k029 ? `<div class="warn" style="margin-top:24px"><h3>You still have K-029</h3><p>Live Stripe key, unused since Sep 2025.</p><button class="btn" data-a="askoff:K-029">Review K-029</button></div>` : ''}`;
 }
 
 function requesterView() {
@@ -655,7 +640,7 @@ function requesterView() {
   const keys = DB.keys.filter((k) => k.owner === me.name);
   return `${ui.open ? keyDetail(DB.keys.find((k) => k.id === ui.open)) : ''}
     ${scanBox()}
-    <h2>My keys</h2><p class="sub">Keys where you're the contact. Your team owns them. Each one has an end date; renew the ones you still use.</p>
+    <h2>My keys</h2><p class="sub">Keys you're the contact for.</p>
     ${keys.length ? keyTable(keys) : `<div class="box"><p>You don't own any keys yet.</p><button class="btn" data-a="tab:new">Ask for a key</button></div>`}`;
 }
 
@@ -667,7 +652,7 @@ function managerView() {
   const names = reports.map((p) => p.name);
   const handed = DB.keys.filter((k) => k.status === 'active' && k.ownerTeam === me.team && !k.owner);
   const cands = PEOPLE.filter((x) => x.team === me.team && !isLeft(x.id));
-  if (tab === 'handed') return `<h2>Keys that need a contact</h2><p class="sub">Your team owns these keys, but their contact person has left. Name a new contact, or turn the key off, within 14 days. The keys don't become yours.</p>
+  if (tab === 'handed') return `<h2>Needs a contact</h2><p class="sub">The contact left. Name a new one or turn the key off within 14 days.</p>
     ${handed.length ? handed.map((k) => `<div class="card"><h3>${esc(k.id)} · ${esc(k.tool)}</h3><p>${esc(k.can)}. ${k.handedFrom ? 'Contact was ' + esc(k.handedFrom) + '. ' : ''}${esc(k.purpose || 'Purpose unknown')}.</p>
       ${k.critical ? '<p><b>Something important depends on this key.</b></p>' : ''}
       <div class="row">${cands.map((c) => `<button class="btn${c.id === U ? ' light' : ''}" data-a="setcontact:${esc(k.id)}|${c.id}">Make ${esc(c.id === U ? 'me' : c.name)} the contact</button>`).join('')}<button class="btn light" data-a="off:${esc(k.id)}" style="color:var(--risk)">Turn it off</button></div></div>`).join('')
@@ -675,7 +660,7 @@ function managerView() {
   const reqs = DB.requests.filter((r) => reports.some((p) => p.id === r.by));
   const keys = DB.keys.filter((k) => k.status === 'active' && (k.ownerTeam === me.team || names.includes(k.owner)));
   return `${ui.open ? keyDetail(DB.keys.find((k) => k.id === ui.open)) : ''}
-    <h2>My team</h2><p class="sub">You're kept informed, but you don't approve keys: the tool admin knows the tool, so they decide.</p>
+    <h2>My team</h2><p class="sub">You're informed; tool admins decide.</p>
     <h3>Keys your team owns</h3>${keyTable(keys)}
     <h3 style="margin-top:28px">Your team's requests</h3>${reqs.length ? reqs.map((r) => requestCard(r)).join('') : '<p class="box">None yet.</p>'}`;
 }
@@ -683,7 +668,7 @@ function managerView() {
 /* ================= TOOL ADMIN ================= */
 function myRequests() {
   const mine = DB.requests.filter((r) => r.by === U);
-  return `<h2>My requests</h2><p class="sub">Every step is shown, so you never have to chase anyone.</p>${mine.length ? mine.map((r) => requestCard(r)).join('') : '<p class="box">No requests yet.</p>'}`;
+  return `<h2>My requests</h2><p class="sub">Every step, as it happens.</p>${mine.length ? mine.map((r) => requestCard(r)).join('') : '<p class="box">No requests yet.</p>'}`;
 }
 const inQueue = (r, me) => (r.status === 'admin' && r.assignee === me.id) || (r.status === 'breakglass' && TOOLS[r.tool].admin === me.id);
 function queueView() {
@@ -691,9 +676,9 @@ function queueView() {
   const queue = DB.requests.filter((r) => inQueue(r, me));
   const done = DB.requests.filter((r) => r.tool === me.tool && !inQueue(r, me) && r.by !== U && !['admin', 'breakglass'].includes(r.status));
   const elsewhere = DB.requests.filter((r) => r.tool === me.tool && r.status === 'admin' && r.assignee !== me.id);
-  return `<h2>Requests to decide</h2><p class="sub">Everything you need is on one screen. If someone asked for too much, approve a smaller job instead of saying no.</p>
+  return `<h2>To decide</h2><p class="sub">Too much access asked? Approve a smaller job instead of declining.</p>
     ${queue.length ? queue.map((r) => requestCard(r, adminActions(r))).join('') : '<p class="box">Nothing waiting.</p>'}
-    ${elsewhere.length ? `<h3 style="margin-top:28px">${esc(TOOLS[me.tool].name)} requests with someone else</h3><p class="hint">Your own requests, or ones moved to the backup admin.</p>${elsewhere.map((r) => requestCard(r, ' ')).join('')}` : ''}
+    ${elsewhere.length ? `<h3 style="margin-top:28px">${esc(TOOLS[me.tool].name)} requests with someone else</h3><p class="hint">Your own, or moved to the backup admin.</p>${elsewhere.map((r) => requestCard(r, ' ')).join('')}` : ''}
     ${done.length ? `<h3 style="margin-top:28px">Decided</h3>${done.map((r) => requestCard(r)).join('')}` : ''}`;
 }
 
@@ -704,30 +689,30 @@ function adminView() {
   if (tab === 'reqs') return myRequests();
   if (tab === 'tkeys') {
     const keys = DB.keys.filter((k) => k.tool === t.name);
-    return `${ui.open ? keyDetail(DB.keys.find((k) => k.id === ui.open)) : ''}<h2>All ${esc(t.name)} keys</h2><p class="sub">${keys.filter((k) => k.status === 'active').length} active. Open one to see who owns it, or turn it off.</p>${keyTable(keys)}`;
+    return `${ui.open ? keyDetail(DB.keys.find((k) => k.id === ui.open)) : ''}<h2>All ${esc(t.name)} keys</h2><p class="sub">${keys.filter((k) => k.status === 'active').length} active.</p>${keyTable(keys)}`;
   }
   return queueView();
 }
 
 function adminActions(r) {
   const t = TOOLS[r.tool];
-  if (r.status === 'breakglass') return `<div class="box" style="margin-top:16px"><h3>Morning review</h3><p>${esc(P(r.by).name)} used break-glass. The key ends 12 hours after it was issued unless you keep it.</p>
-    <div class="row"><button class="btn" data-a="bgkeep:${r.id}">Make it a normal 90-day key</button><button class="btn light" data-a="bgend:${r.id}">Let it end</button></div></div>`;
+  if (r.status === 'breakglass') return `<div class="box" style="margin-top:16px"><h3>Morning review</h3><p>${esc(P(r.by).name)} used break-glass. The key ends after 12 hours. Still needed? Approve a normal 90-day key${t.jobs[r.job].tier === 'high' ? '; Security signs off too' : ''}.</p>
+    <div class="row"><button class="btn" data-a="bgkeep:${r.id}">Approve a normal key</button><button class="btn light" data-a="bgend:${r.id}">Let it end</button></div></div>`;
   if (F.mode === 'change' && F.rid === r.id) return `<div class="box" style="margin-top:16px"><h3>Give only this access</h3>
     <div class="opts col">${t.jobs.map((x, i) => `<button class="opt" aria-pressed="${F.job === i}" data-a="cjob:${i}">${esc(x.label)} ${tag(TIERS[x.tier].cls, TIERS[x.tier].name)}<small>${esc(x.scope)}</small></button>`).join('')}</div>
     <div class="opts">${[30, 90, 180].map((d) => `<button class="opt" aria-pressed="${F.dur === d}" data-a="cdur:${d}">${d} days</button>`).join('')}</div>
-    <p class="hint">${t.jobs[F.job].tier === 'high' ? 'Still high risk, so it goes to Security next.' : 'Not high risk, so the key is issued as soon as you confirm.'}</p>
+    <p class="hint">${t.jobs[F.job].tier === 'high' ? 'Still high risk: goes to Security next.' : 'Issued as soon as you confirm.'}</p>
     <div class="row" style="margin-top:12px"><button class="btn" data-a="cconfirm:${r.id}">Confirm</button><button class="btn light" data-a="cancelmode">Back</button></div></div>`;
-  if (F.mode === 'decline' && F.rid === r.id) return `<div class="box" style="margin-top:16px"><label for="reason" style="font-weight:700">Reason (required, sent to the requester)</label>
+  if (F.mode === 'decline' && F.rid === r.id) return `<div class="box" style="margin-top:16px"><label for="reason" style="font-weight:700">Reason (sent to the requester)</label>
     <textarea id="reason" rows="2" data-f="reason">${esc(F.reason || '')}</textarea>
     <div class="row" style="margin-top:12px"><button class="btn red" id="declineBtn" data-a="dconfirm:${r.id}" ${(F.reason || '').trim() ? '' : 'disabled'}>Decline request</button><button class="btn light" data-a="cancelmode">Back</button></div></div>`;
   const high = t.jobs[r.job].tier === 'high' && !t.other;
-  return `${high ? `<div class="box" style="background:var(--ok-bg);color:var(--ok)"><b>Suggested smaller access:</b> ${esc(t.jobs[1].scope)}. Check whether it covers what they said it's for.</div>` : ''}
+  return `${high ? `<div class="box" style="background:var(--ok-bg);color:var(--ok)"><b>Suggested smaller access:</b> ${esc(t.jobs[1].scope)}.</div>` : ''}
     ${r.escalated ? `<div class="warn"><b>Escalated to you:</b> it passed its target time with the first decider.</div>` : ''}
     <div class="row" style="margin-top:16px"><button class="btn" data-a="mchange:${r.id}">Approve with changes</button>
     <button class="btn light" data-a="approve:${r.id}">Approve as asked</button>
     <button class="btn light" data-a="mdecline:${r.id}" style="color:var(--risk)">Decline</button></div>
-    ${high ? '<p class="hint">High risk always needs a second sign-off from Security.</p>' : ''}`;
+    ${high ? '<p class="hint">High risk also needs Security.</p>' : ''}`;
 }
 
 /* ================= SECURITY ================= */
@@ -736,33 +721,33 @@ function securityView() {
   if (tab === 'signoff') {
     const q = DB.requests.filter((r) => r.status === 'security');
     const auto = DB.requests.filter((r) => r.auto && !r.checked);
-    return `<h2>Sign-offs</h2><p class="sub">High-risk requests reach you after the tool admin approves them. Requests also reach you if they passed their target time, or if a tool admin asked for their own tool and there's no backup.</p>
+    return `<h2>Sign-offs</h2><p class="sub">High-risk requests after admin approval, plus overdue ones.</p>
       ${q.length ? q.map((r) => requestCard(r, F.mode === 'decline' && F.rid === r.id ? adminActions(r) : `<div class="row" style="margin-top:16px"><button class="btn" data-a="approve:${r.id}">${r.escalated || r.assignee === null && !r.log.some((l) => l[0].startsWith('Approved')) ? 'Approve' : 'Sign off'}</button><button class="btn light" data-a="mdecline:${r.id}" style="color:var(--risk)">Decline</button></div>`)).join('') : '<p class="box">Nothing to sign off.</p>'}
-      <h2 style="margin-top:36px">Spot check: automatic approvals</h2>
-      <p class="sub">Low-risk keys are approved without a person, so each week Security checks a random 10% of them afterwards. Anyone with more than 5 low-risk keys in a month goes to a person instead.</p>
+      <h2 style="margin-top:36px">Spot check</h2>
+      <p class="sub">A random 10% of automatic approvals, checked weekly.</p>
       ${auto.length ? auto.map((r) => requestCard(r, `<div class="row" style="margin-top:16px"><button class="btn light" data-a="checked:${r.id}">Looks fine</button>${r.key ? `<button class="btn light" data-a="askoff:${r.key}" style="color:var(--risk)">Turn key ${esc(r.key)} off</button>` : ''}</div>`)).join('') : '<p class="box">Nothing to check this week.</p>'}`;
   }
   if (tab === 'scan') {
     const c = coverage();
     const open = DB.unreg.filter((u) => u.status === 'open');
     return `<h2>Found by the nightly scan</h2>
-      <p class="sub">Every night the registry reads each tool's own key list. Any key that isn't registered shows up here and is sent to whoever made it, to claim in one click.</p>
-      <div class="stats"><div class="stat"><b>${c.pct}%</b><span>Coverage this month: ${c.inProcess} of ${c.total} new keys came through the process. Target 90%; below 80% means people are going around it.</span></div>
+      <p class="sub">Keys that exist in a tool but not in the registry. Creators are asked to claim them.</p>
+      <div class="stats"><div class="stat"><b>${c.pct}%</b><span>Coverage: ${c.inProcess} of ${c.total} new keys this month came through the process. Target 90%.</span></div>
         <div class="stat"><b>${open.length}</b><span>Not registered yet</span></div></div>
       ${DB.unreg.length ? `<div class="scroll"><table><thead><tr><th>Found</th><th>Tool</th><th>What it can do</th><th>Made by</th><th>Made</th><th>Status</th><th></th></tr></thead><tbody>
       ${DB.unreg.map((u) => `<tr><td>${esc(u.id)}</td><td>${esc(u.tool)}</td><td>${esc(u.can)}</td><td>${esc(u.creator ? P(u.creator).name : u.creatorName)}</td><td>${fmt(u.created)}</td>
         <td>${u.status === 'open' ? tag('wait', u.creator ? 'Waiting for claim' : 'Creator left: Security decides') : u.status === 'claimed' ? tag('ok', 'Claimed as ' + u.key) : tag('plain', 'Turned off')}</td>
         <td>${u.status === 'open' ? `<button class="btn light small" data-a="unregoff:${u.id}" style="color:var(--risk)">Turn off</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : ''}`;
   }
-  if (tab === 'activity') return `<h2>All requests</h2><p class="sub">Everything that went through the process, newest first.</p>${DB.requests.map((r) => requestCard(r)).join('')}`;
+  if (tab === 'activity') return `<h2>All requests</h2><p class="sub">Newest first.</p>${DB.requests.map((r) => requestCard(r)).join('')}`;
   const active = DB.keys.filter((k) => k.status === 'active');
   const cnt = (f) => DB.keys.filter(FILTERS[f][1]).length;
   const s = ui.search.trim().toLowerCase();
   const list = DB.keys.filter(FILTERS[ui.filter][1]).filter((k) => !s || [k.id, k.tool, k.can, k.owner, k.creator, k.purpose, k.usedBy].join(' ').toLowerCase().includes(s));
   const pct = (n) => Math.round((n / active.length) * 100) + '%';
   return `${ui.open ? keyDetail(DB.keys.find((k) => k.id === ui.open)) : ''}
-    <h2>Every key at Kestrel</h2>
-    <p class="sub">${active.length} active keys. Click a number to see those keys. If a key leaks, search its ID: what it can do and who owns it takes seconds, not 3 days.</p>
+    <h2>All keys</h2>
+    <p class="sub">${active.length} active. Click a number to filter.</p>
     <div class="stats">
       ${['noowner', 'stale', 'admin', 'critical', 'noend'].map((f) => `<button class="stat" data-a="filter:${f}"><b>${cnt(f)}</b><span>${FILTERS[f][0]}${f !== 'critical' ? ' · ' + pct(cnt(f)) : ''}</span></button>`).join('')}
       <button class="stat" data-a="tab:scan"><b>${DB.unreg.filter((u) => u.status === 'open').length}</b><span>Found by scan, not registered</span></button>
@@ -778,7 +763,7 @@ function itView() {
   if (tab === 'inbox') return inbox();
   if (tab === 'queue') return queueView();
   const staff = PEOPLE.filter((p) => p.role === 'requester');
-  return `<h2>Offboarding</h2><p class="sub">When someone leaves, their team keeps their keys and their manager names a new contact within 14 days. Today, 9 of the 38 sample keys belong to people who left, and nobody took them over.</p>
+  return `<h2>Offboarding</h2><p class="sub">Leavers' keys stay with their team; the manager names a new contact.</p>
     ${F.done ? `<div class="box" style="background:var(--ok-bg)">${esc(F.done)}</div>` : ''}
     ${staff.map((p) => { const n = DB.keys.filter((k) => k.status === 'active' && k.owner === p.name).length; return `<div class="card row" style="justify-content:space-between">
       <div><b>${esc(p.name)}</b> · ${esc(p.team)}<br><span class="hint">${isLeft(p.id) ? 'Left Kestrel' : n + ' key' + (n === 1 ? '' : 's') + ' · manager ' + esc(P(p.manager).name)}</span></div>
@@ -813,7 +798,7 @@ function render(focus) {
     if (!tab || !tabs.some((t) => t[0] === tab)) tab = tabs[0][0];
     const view = { requester: requesterView, manager: managerView, admin: adminView, security: securityView, it: itView }[p.role]();
     hdr.innerHTML = `<div class="top"><span class="brand">Kestrel Keys</span>
-      <span class="me">${avatar(p)}<span class="who-txt">Signed in as <b>${esc(p.name)}</b> · ${ROLE_SHORT[p.role]}${p.tool ? ' (' + esc(TOOLS[p.tool].name) + ')' : ''}</span> <button class="btn light small" data-a="logout">Switch person</button></span></div>
+      <span class="me">${avatar(p)}<span class="who-txt"><b>${esc(p.name)}</b> · ${ROLE_SHORT[p.role]}</span> <button class="btn light small" data-a="logout">Switch</button></span></div>
       <nav aria-label="Sections">${tabs.map(([id, label]) => { const c = badge(p, id); return `<button data-a="tab:${id}" ${tab === id ? 'aria-current="page"' : ''}>${esc(label)}${c > 0 ? `<span class="badge">${c}</span>` : ''}</button>`; }).join('')}</nav>`;
     $('app').innerHTML = view;
   }
@@ -863,9 +848,18 @@ function onAction(a) {
     case 'mdecline': F = { mode: 'decline', rid: v, reason: '' }; break;
     case 'dconfirm': decide(req(), 'decline', { reason: F.reason.trim() }); save(); F = {}; break;
     case 'cancelmode': F = {}; break;
-    case 'bgkeep': { const r = req(), kk = DB.keys.find((x) => x.id === r.key); kk.breakglass = false; kk.ends = addDays(TODAY_ISO, 90); kk.endsTime = null;
-      r.status = 'reviewed'; r.log.push(['Reviewed by ' + P(U).name + ': kept as a normal 90-day key', now()]);
-      notify(r.by, `${P(U).name} reviewed your break-glass key ${r.key}. It's now a normal key ending ${fmt(kk.ends)}.`); save(); break; }
+    case 'bgkeep': { // the break-glass key still ends; a follow-up request goes through the normal path for its tier
+      const r = req(), t = TOOLS[r.tool], j = t.jobs[r.job], me = P(U), nid = 'R-0' + DB.nextReq++;
+      const nr = { id: nid, by: r.by, tool: r.tool, job: r.job, asked: r.job, why: r.why + ' (follow-up to break-glass ' + r.key + ')', dur: 90, when: now(),
+        dupOf: null, dupWhy: '', log: [['Created from the break-glass review of ' + r.id, now()], ['Checked: ' + TIERS[j.tier].name.toLowerCase(), now()], ['Approved by ' + me.name, now()]] };
+      DB.requests.unshift(nr);
+      r.status = 'reviewed'; r.log.push([`Reviewed by ${me.name}: still needed, so a normal request ${nid} was opened. ${r.key} still ends after 12 hours`, now()]);
+      if (j.tier === 'high') {
+        nr.status = 'security'; nr.log.push(['With Security for a second sign-off', now()]);
+        notify('chandrakant', `Sign-off needed: ${nid} (${t.name}, ${j.label.toLowerCase()}), the follow-up to break-glass ${r.key}, approved by ${me.name}.`);
+        notify(r.by, `${me.name} reviewed break-glass ${r.key}. It still ends after 12 hours; a normal 90-day key (${nid}) now needs Security's sign-off.`);
+      } else { issue(nr); }
+      save(); break; }
     case 'bgend': { const r = req(), kk = DB.keys.find((x) => x.id === r.key); kk.status = 'off'; kk.offBy = 'expiry'; kk.offWhy = 'break-glass ended after 12 hours';
       r.status = 'reviewed'; r.log.push(['Reviewed by ' + P(U).name + ': left to end after 12 hours', now()]);
       notify(r.by, `${P(U).name} reviewed break-glass key ${r.key}; it ends after 12 hours as planned.`); save(); break; }
@@ -899,7 +893,7 @@ document.addEventListener('input', (e) => {
   if (f === 'why' || f === 'dupWhy') {
     const j = TOOLS[F.tool].jobs[F.job], btn = $('sendBtn'), hint = $('sendHint');
     if (btn) btn.disabled = !F.why.trim() || (j.dup && !F.dup);
-    if (hint) hint.textContent = j.dup && !F.dup ? 'Choose an option in the yellow box first.' : !F.why.trim() ? 'Fill in question 3 to send.' : '';
+    if (hint) hint.textContent = j.dup && !F.dup ? 'Choose an option above first.' : !F.why.trim() ? 'Fill in question 3 to send.' : '';
   }
   if (f === 'reason') { const b = $('declineBtn'); if (b) b.disabled = !F.reason.trim(); }
   if (f === 'claimWhy') { const b = $('claimBtn'); if (b) b.disabled = !F.claimWhy.trim() || !F.crit; }
